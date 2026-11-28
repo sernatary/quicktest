@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>~*~ Zaryan's Web ~*~ [Est. 2009]</title>
+    <title>~*~ Zaryan's Corner of the Web ~*~ [Est. 2009]</title>
     <link rel="icon" type="image/x-icon" href="files/SETUP01.ICO">
     <style>
         /* ==========================================================================
@@ -24,7 +24,6 @@
             --cyber-yellow: #ffff66;
         }
 
-        /* Custom Retro Scrollbars */
         ::-webkit-scrollbar {
             width: 16px;
             height: 16px;
@@ -57,7 +56,6 @@
             margin: 0;
             padding: 12px;
             background-color: var(--bg-space);
-            /* Authentic CSS Tiled Starfield + Subtle Pixel Grid */
             background-image: 
                 radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 2px),
                 radial-gradient(#66ccff, rgba(102,204,255,.15) 1px, transparent 2px),
@@ -72,7 +70,6 @@
             line-height: 1.45;
         }
 
-        /* Main Page Wrapper (Centered classic web container) */
         .page-wrapper {
             max-width: 920px;
             margin: 0 auto;
@@ -82,7 +79,6 @@
             box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.75);
         }
 
-        /* Classic Beveled Window Frame */
         .retro-window {
             background-color: var(--win-gray);
             border-top: 2px solid var(--win-white);
@@ -93,7 +89,6 @@
             margin-bottom: 10px;
         }
 
-        /* Classic OS Titlebar */
         .titlebar {
             background: linear-gradient(90deg, var(--win-blue) 0%, var(--win-blue-grad) 100%);
             color: #ffffff;
@@ -138,7 +133,6 @@
             padding: 10px;
         }
 
-        /* Inset Panel (Sunken 3D box) */
         .inset-box {
             background-color: #ffffff;
             border-top: 2px solid var(--win-dark);
@@ -160,14 +154,12 @@
             padding: 8px;
         }
 
-        /* Top Banner & Marquee */
         .header-banner {
             background: linear-gradient(180deg, #0b1942 0%, #1b367a 50%, #0b1942 100%);
             border: 2px groove #7ea6ff;
             padding: 12px 10px;
             text-align: center;
             margin-bottom: 8px;
-            position: relative;
         }
 
         .site-logo-title {
@@ -198,7 +190,6 @@
             margin-bottom: 10px;
         }
 
-        /* Blinking 2000s Badge Animation */
         @keyframes retroBlink {
             0%, 49% { opacity: 1; }
             50%, 100% { opacity: 0.15; }
@@ -214,7 +205,6 @@
             vertical-align: middle;
         }
 
-        /* Two-Column Classic Layout */
         .layout-grid {
             display: flex;
             gap: 10px;
@@ -240,7 +230,6 @@
             }
         }
 
-        /* Beveled Navigation Buttons */
         .nav-list {
             display: flex;
             flex-direction: column;
@@ -281,7 +270,6 @@
             color: #000080;
         }
 
-        /* Retro Action Button */
         .retro-btn {
             background-color: var(--win-gray);
             color: #000000;
@@ -303,7 +291,6 @@
             border-bottom: 2px solid var(--win-white);
         }
 
-        /* Status Table */
         .status-table {
             width: 100%;
             border-collapse: collapse;
@@ -320,7 +307,6 @@
             white-space: nowrap;
         }
 
-        /* Copy-Paste Link-to-Me Box */
         .code-snippet-box {
             width: 100%;
             height: 54px;
@@ -334,7 +320,6 @@
             margin-top: 6px;
         }
 
-        /* Tab Views */
         .tab-panel {
             display: none;
         }
@@ -342,7 +327,6 @@
             display: block;
         }
 
-        /* Scrollable Updates / Changelog */
         .changelog-scroll {
             max-height: 155px;
             overflow-y: auto;
@@ -370,7 +354,6 @@
             font-size: 11px;
         }
 
-        /* Mini Winamp Style Player */
         .winamp-box {
             background: #1f2229;
             border: 2px ridge #687085;
@@ -502,7 +485,6 @@
             transition: height 0.12s ease;
         }
 
-        /* 88x31 Button Wall Footer */
         .footer-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -526,7 +508,6 @@
             outline: 1px solid #00ffff;
         }
 
-        /* Retro HR Divider */
         hr.retro-hr {
             border: 0;
             height: 2px;
@@ -534,7 +515,6 @@
             margin: 10px 0;
         }
 
-        /* Inline Toast Message Box */
         .toast-notice {
             display: none;
             background: #ffffcc;
@@ -547,7 +527,6 @@
             text-align: center;
         }
 
-        /* Classic Links Directory */
         .webring-box {
             background: #0d1326;
             color: #ffffff;
@@ -571,9 +550,6 @@
 
 <div class="page-wrapper">
 
-    <!-- ======================================================================
-         TOP HEADER BANNER & SCROLLING MARQUEE
-         ====================================================================== -->
     <header class="header-banner">
         <div style="margin-bottom: 4px;">
             <span class="blink-tag">EST. 2001</span>
@@ -589,15 +565,10 @@
         </marquee>
     </div>
 
-    <!-- ======================================================================
-         TWO-COLUMN CLASSIC TABLE/WINDOW LAYOUT
-         ====================================================================== -->
     <div class="layout-grid">
 
-        <!-- LEFT SIDEBAR COLUMN -->
         <aside class="sidebar-col">
 
-            <!-- Navigation Window -->
             <div class="retro-window">
                 <div class="titlebar">
                     <div class="titlebar-left">
@@ -611,15 +582,15 @@
                 </div>
                 <div class="window-body">
                     <nav class="nav-list" aria-label="Main Navigation">
-                        <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
+                        <button type="button" class="nav-btn active" data-tab="home">
                             <span>🏠 Home</span>
                             <span>----&gt;</span>
                         </button>
-                        <button class="nav-btn" data-tab="about" onclick="switchTab('about', this)">
+                        <button type="button" class="nav-btn" data-tab="about">
                             <span>💾 About Me</span>
                             <span>----&gt;</span>
                         </button>
-                        <button class="nav-btn" data-tab="links" onclick="switchTab('links', this)">
+                        <button type="button" class="nav-btn" data-tab="links">
                             <span>🌐 Cool Links</span>
                             <span>----&gt;</span>
                         </button>
@@ -627,7 +598,6 @@
                 </div>
             </div>
 
-            <!-- Webmaster Status Window -->
             <div class="retro-window">
                 <div class="titlebar">
                     <div class="titlebar-left">
@@ -666,7 +636,6 @@
                 </div>
             </div>
 
-            <!-- Link To Me 88x31 Snippet Box -->
             <div class="retro-window">
                 <div class="titlebar">
                     <div class="titlebar-left">
@@ -692,19 +661,15 @@
                         </svg>
                     </div>
                     <textarea id="link-code" class="code-snippet-box" readonly>&lt;a href="https://cd-web.neocities.org/"&gt;&lt;img src="https://cd-web.neocities.org/cd_button.gif" width="88" height="31" alt="CD's Website"&gt;&lt;/a&gt;</textarea>
-                    <button class="retro-btn" style="margin-top: 5px; width: 100%;" onclick="copyLinkCode()">📋 Copy HTML Code</button>
+                    <button type="button" id="btn-copy-link" class="retro-btn" style="margin-top: 5px; width: 100%;">📋 Copy HTML Code</button>
                     <div id="copy-toast" class="toast-notice">Copied to clipboard!</div>
                 </div>
             </div>
 
         </aside>
 
-        <!-- MAIN CONTENT COLUMN -->
         <main class="main-col">
 
-            <!-- ==============================================================
-                 TAB 1: HOME
-                 ============================================================== -->
             <section id="tab-home" class="tab-panel active">
                 <div class="retro-window">
                     <div class="titlebar">
@@ -715,7 +680,7 @@
                         <div class="titlebar-controls">
                             <span class="win-ctrl-btn">_</span>
                             <span class="win-ctrl-btn">□</span>
-                            <span class="winamp-ctrl-btn win-ctrl-btn">×</span>
+                            <span class="win-ctrl-btn">×</span>
                         </div>
                     </div>
                     <div class="window-body">
@@ -731,7 +696,6 @@
                             </p>
                         </div>
 
-                        <!-- Site Updates / Changelog -->
                         <div style="font-weight: bold; color: #000080; margin-bottom: 4px; font-size: 12px;">
                             📌 Site Updates &amp; Changelog:
                         </div>
@@ -750,7 +714,6 @@
                             </div>
                         </div>
 
-                        <!-- Retro Winamp Mini Player (Real HTML5 Audio) -->
                         <div class="winamp-box">
                             <div class="winamp-header">
                                 <span>⚡ WINAMP 2.91 — SEMATARY AUDIO DECK</span>
@@ -758,7 +721,7 @@
                             </div>
                             <audio id="winamp-audio" preload="metadata"></audio>
                             <div class="winamp-lcd">
-                                <img id="player-cover" class="winamp-cover" src="files/sematary/covers/heffalumps.jpeg" alt="Album Cover">
+                                <img id="player-cover" class="winamp-cover" src="files/sematary/covers/heffalumps.jpg" alt="Album Cover">
                                 <div class="winamp-lcd-main">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                                         <div class="winamp-time" id="player-timer">00:00</div>
@@ -786,14 +749,14 @@
                                 <input type="range" id="player-vol" min="0" max="1" step="0.02" value="0.8" style="width: 64px;" aria-label="Volume">
                             </div>
                             <div class="winamp-controls">
-                                <button type="button" class="retro-btn" onclick="prevTrack()">⏮ Prev</button>
-                                <button type="button" class="retro-btn" id="btn-play" onclick="playMusic()">▶ Play</button>
-                                <button type="button" class="retro-btn" onclick="pauseMusic()">⏸ Pause</button>
-                                <button type="button" class="retro-btn" onclick="stopMusic()">⏹ Stop</button>
-                                <button type="button" class="retro-btn" onclick="nextTrack()">⏭ Next</button>
+                                <button type="button" class="retro-btn" id="btn-prev">⏮ Prev</button>
+                                <button type="button" class="retro-btn" id="btn-play">▶ Play</button>
+                                <button type="button" class="retro-btn" id="btn-pause">⏸ Pause</button>
+                                <button type="button" class="retro-btn" id="btn-stop">⏹ Stop</button>
+                                <button type="button" class="retro-btn" id="btn-next">⏭ Next</button>
                                 <label class="retro-btn" style="margin-left: auto; cursor: pointer;">
                                     📂 Load Audio
-                                    <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;" onchange="loadLocalFiles(event)">
+                                    <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;">
                                 </label>
                             </div>
                             <div id="player-status-msg" style="font-size: 10px; color: #ffcc66; margin-top: 5px; min-height: 14px;">
@@ -805,9 +768,6 @@
                 </div>
             </section>
 
-            <!-- ==============================================================
-                 TAB 2: ABOUT ME
-                 ============================================================== -->
             <section id="tab-about" class="tab-panel">
                 <div class="retro-window">
                     <div class="titlebar">
@@ -831,4 +791,500 @@
                             </p>
                         </div>
 
-                        <div class="inset-
+                        <div class="inset-terminal">
+                            <div style="color: #ffff66; margin-bottom: 4px;">C:\CD&gt; cat system_specs.nfo</div>
+                            <div>• PRIMARY RIG   : Custom Desktop (Arch Linux / Win98 VM)</div>
+                            <div>• RETRO MACS    : PowerMac G4, Bondi Blue iMac G3, Mac OS 8.6/9.2</div>
+                            <div>• FAVORITE GEAR : Mechanical Clicky Keyboards &amp; Sony Trinitron CRT</div>
+                            <div>• EDITOR        : Notepad / Vim (No bloated frameworks!)</div>
+                            <div>• FAVORITE GAME : Classic Pac-Man, NES &amp; Quake III Arena</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-links" class="tab-panel">
+                <div class="retro-window">
+                    <div class="titlebar">
+                        <div class="titlebar-left">
+                            <span>🌐</span>
+                            <span>BOOKMARKS.HTM — Cool Corners of the Web</span>
+                        </div>
+                        <div class="titlebar-controls">
+                            <span class="win-ctrl-btn">_</span>
+                            <span class="win-ctrl-btn">×</span>
+                        </div>
+                    </div>
+                    <div class="window-body">
+                        <div class="inset-box">
+                            <p style="margin: 0 0 8px 0;">
+                                Here are some awesome retro web archives, indie web directories, and nostalgic browser OS projects worth bookmarking:
+                            </p>
+                            <ul style="margin: 0; padding-left: 20px; line-height: 1.7;">
+                                <li><a href="https://cyber.dabamos.de/88x31/index.html" target="_blank"><strong>88x31 GIFs Collection</strong></a> — Massive archive of classic 88x31 web buttons.</li>
+                                <li><a href="https://neocities.org/" target="_blank"><strong>Neocities</strong></a> — Bringing back the creativity of free personal homepages.</li>
+                                <li><a href="https://windows96.net/" target="_blank"><strong>Windows 96</strong></a> — Incredible web-based retro desktop operating system.</li>
+                                <li><a href="https://escargot.chat/" target="_blank"><strong>Escargot Chat</strong></a> — Revived classic MSN / Windows Live Messenger servers.</li>
+                                <li><a href="https://worldsbiggestpacman.com/#-,3,-4" target="_blank"><strong>World's Biggest Pac-Man</strong></a> — Endless user-created Pac-Man mazes.</li>
+                            </ul>
+
+                            <div class="webring-box">
+                                <div style="font-size: 11px; color: #ffff66; font-weight: bold; margin-bottom: 4px;">
+                                    ★·.·´¯`·.·★ RETRO MAC &amp; INDIE WEB RING ★·.·´¯`·.·★
+                                </div>
+                                <div style="font-size: 11px;">
+                                    <a href="#prev" id="webring-prev">[ &lt;&lt; Prev Site ]</a>
+                                    &nbsp;•&nbsp;
+                                    <a href="https://neocities.org/browse" target="_blank">[ Random Site ]</a>
+                                    &nbsp;•&nbsp;
+                                    <a href="https://cyber.dabamos.de/88x31/index.html" target="_blank">[ Next Site &gt;&gt; ]</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <hr class="retro-hr">
+
+    <footer>
+        <div class="retro-window" style="margin-bottom: 0;">
+            <div class="titlebar">
+                <div class="titlebar-left">
+                    <span>🎖️</span>
+                    <span>88x31_BUTTON_WALL.HTM — Badges &amp; Affiliates</span>
+                </div>
+                <div class="titlebar-controls">
+                    <span class="win-ctrl-btn">_</span>
+                    <span class="win-ctrl-btn">×</span>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="footer-buttons" id="button-wall">
+                    <img src="files/macmade-fr.gif" width="88" height="31" alt="Mac Made FR">
+                    <img src="files/macosmade.gif" width="88" height="31" alt="Mac OS Made">
+                    <img src="files/mac-works.gif" width="88" height="31" alt="Mac Works">
+                    <img src="files/mac_desktops.gif" width="88" height="31" alt="Mac Desktops">
+                    <img src="files/dbfire88.gif" width="88" height="31" alt="DB Fire 88">
+                    <img src="files/greensmilies.gif" width="88" height="31" alt="Green Smilies">
+                    <img src="files/fix_ieget_animated.gif" width="88" height="31" alt="Get IE">
+                    <img src="files/einstein.gif" width="88" height="31" alt="Einstein">
+                    <img src="files/pbm.gif" width="88" height="31" alt="Powered By Mac">
+                    <img src="files/macmade.gif" width="88" height="31" alt="Mac Made">
+                    <img src="files/macbutton.gif" width="88" height="31" alt="Mac Button">
+                    <a href="https://worldsbiggestpacman.com/#-,3,-4" target="_blank"><img src="files/icon6.gif" width="88" height="31" alt="Pac-Man"></a>
+                    <img src="files/macos8.gif" width="88" height="31" alt="Mac OS 8">
+                    <img src="files/gethtmlnow.gif" width="88" height="31" alt="Get HTML Now">
+                    <img src="files/members-choice.gif" width="88" height="31" alt="Members Choice">
+                    <img src="files/imac-power.gif" width="88" height="31" alt="iMac Power">
+                    <img src="files/macos_mov.gif" width="88" height="31" alt="Mac OS Movie">
+                    <img src="files/nodrugs.gif" width="88" height="31" alt="No Drugs">
+                    <a href="https://www.mozilla.org/en-US/firefox/all/#product-desktop-release" target="_blank"><img src="files/moziscool.gif" width="88" height="31" alt="Mozilla Is Cool"></a>
+                    <img src="files/ibrowse.gif" width="88" height="31" alt="iBrowse">
+                    <a href="https://escargot.chat/" target="_blank"><img src="files/mslive.gif" width="88" height="31" alt="MSN Live"></a>
+                    <img src="files/netflix.gif" width="88" height="31" alt="Netflix">
+                    <a href="https://neocities.org/" target="_blank"><img src="files/nc_tropic.gif" width="88" height="31" alt="Neocities"></a>
+                    <img src="files/ie_rainbow.gif" width="88" height="31" alt="IE Rainbow">
+                    <img src="files/miku.gif" width="88" height="31" alt="Miku">
+                    <img src="files/noweb32.gif" width="88" height="31" alt="No Web3">
+                    <img src="files/shockwave2.gif" width="88" height="31" alt="Shockwave">
+                    <img src="files/classicgaming.gif" width="88" height="31" alt="Classic Gaming">
+                    <img src="files/win95.gif" width="88" height="31" alt="Windows 95">
+                    <a href="https://www.youtube.com/watch?v=Enhe7joKtMk" target="_blank"><img src="files/kyokushin.gif" width="88" height="31" alt="Kyokushin"></a>
+                    <img src="files/madewithnotepad2.gif" width="88" height="31" alt="Made With Notepad">
+                    <img src="files/nirvana.gif" width="88" height="31" alt="Nirvana">
+                    <a href="https://windows96.net/" target="_blank"><img src="files/w96_button.gif" width="88" height="31" alt="Windows 96"></a>
+                    <img src="files/submit25free01.gif" width="88" height="31" alt="Submit Free">
+                    <img src="files/made_with_windows.gif" width="88" height="31" alt="Made With Windows">
+                    <img src="files/ss.gif" width="88" height="31" alt="SS">
+                    <img src="files/msie.gif" width="88" height="31" alt="MSIE">
+                    <img src="files/csplayer.gif" width="88" height="31" alt="CS Player">
+                    <img src="files/macfriendly.gif" width="88" height="31" alt="Mac Friendly">
+                    <img src="files/madewithamac.gif" width="88" height="31" alt="Made With A Mac">
+                    <img src="files/nescenter.gif" width="88" height="31" alt="NES Center">
+                    <img src="files/discord_now.gif" width="88" height="31" alt="Discord Now">
+                    <img src="files/netscape-as.gif" width="88" height="31" alt="Netscape">
+                    <img src="files/firen00bs.gif" width="88" height="31" alt="Fire N00bs">
+                    <img src="files/imac.gif" width="88" height="31" alt="iMac">
+                    <img src="files/imac-orange.gif" width="88" height="31" alt="iMac Orange">
+                    <img src="files/darwin.gif" width="88" height="31" alt="Darwin">
+                    <img src="files/twitterbutton.gif" width="88" height="31" alt="Twitter">
+                    <img src="files/hosted_on_macintosh.gif" width="88" height="31" alt="Hosted On Mac">
+                    <img src="files/designedbymac.gif" width="88" height="31" alt="Designed By Mac">
+                    <img src="files/classic_compatible.gif" width="88" height="31" alt="Classic Compatible">
+                    <img src="files/macg4.gif" width="88" height="31" alt="Mac G4">
+                    <img src="files/wonder.gif" width="88" height="31" alt="Wonder">
+                    <img src="files/apple-collect.gif" width="88" height="31" alt="Apple Collect">
+                    <img src="files/archlinux.gif" width="88" height="31" alt="Arch Linux">
+                    <img src="files/applelinks.gif" width="88" height="31" alt="Apple Links">
+                    <img src="files/applestore.gif" width="88" height="31" alt="Apple Store">
+                    <img src="files/a2view.gif" width="88" height="31" alt="Apple II View">
+                    <img src="files/osbadge.gif" width="88" height="31" alt="OS Badge">
+                    <img src="files/rcltapple.gif" width="88" height="31" alt="Apple">
+                    <img src="files/macg3.gif" width="88" height="31" alt="Mac G3">
+                    <img src="files/finder.gif" width="88" height="31" alt="Finder">
+                    <img src="files/getmac.gif" width="88" height="31" alt="Get Mac">
+                    <img src="files/nhlnow.gif" width="88" height="31" alt="NHL Now">
+                    <img src="files/macnews.gif" width="88" height="31" alt="Mac News">
+                    <img src="files/circuitcity.png" width="88" height="31" alt="Circuit City">
+                    <img src="files/quicktime2.gif" width="88" height="31" alt="QuickTime">
+                    <img src="files/tac.gif" width="88" height="31" alt="TAC">
+                    <img src="files/macblue.gif" width="88" height="31" alt="Mac Blue">
+                    <img src="files/smoked.png" width="88" height="31" alt="Smoked">
+                </div>
+
+                <div style="text-align: center; margin-top: 10px;">
+                    <div style="font-size: 10px; color: #333; margin-bottom: 4px; font-family: 'Courier New', monospace;">
+                        [ YOU ARE VISITOR NUMBER ]
+                    </div>
+                    <div style="display: inline-block; background: #000; padding: 3px 6px; border: 2px inset #808080;">
+                        <a href="https://www.counter12.com" target="_blank">
+                            <img src="https://www.counter12.com/img-399YzD8a7ZyD56b7-33.gif" border="0" alt="counter12" onerror="this.outerHTML='<span style=&quot;font-family:Courier New,monospace;color:#00ff66;font-weight:bold;letter-spacing:3px;font-size:14px;&quot;>004289</span>'">
+                        </a>
+                        <script type="text/javascript" src="https://www.counter12.com/ad.js?id=399YzD8a7ZyD56b7"></script>
+                    </div>
+                    <div style="font-size: 10px; color: #222; margin-top: 6px;">
+                        © 2001–2026 CD's Website • Hand-coded with HTML &amp; Nostalgia
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    function switchTab(tabId) {
+        const panels = document.querySelectorAll('.tab-panel');
+        const buttons = document.querySelectorAll('.nav-btn[data-tab]');
+
+        panels.forEach(panel => {
+            panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+        });
+
+        buttons.forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+    }
+
+    function copyLinkCode() {
+        const textarea = document.getElementById('link-code');
+        if (!textarea) return;
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+            document.execCommand('copy');
+            const toast = document.getElementById('copy-toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2200);
+        } catch (err) {
+            console.warn('Copy failed:', err);
+        }
+    }
+
+    (function setup88x31Fallbacks() {
+        const palettes = [
+            { bg: '#000080', border: '#00ffff', accent: '#ffff00', text: '#ffffff' },
+            { bg: '#2b2b2b', border: '#c0c0c0', accent: '#00ff66', text: '#ffffff' },
+            { bg: '#4b0082', border: '#ff66cc', accent: '#ffff66', text: '#ffffff' },
+            { bg: '#004d40', border: '#66ffcc', accent: '#ffcc00', text: '#ffffff' },
+            { bg: '#800000', border: '#ffcc66', accent: '#ffffff', text: '#ffff99' },
+            { bg: '#1a237e', border: '#90caf9', accent: '#ff9800', text: '#ffffff' }
+        ];
+
+        const wallImages = document.querySelectorAll('#button-wall img');
+        wallImages.forEach((img, idx) => {
+            img.addEventListener('error', function onImgError() {
+                img.removeEventListener('error', onImgError);
+                const label = (img.alt || '88x31').toUpperCase().slice(0, 13);
+                const pal = palettes[idx % palettes.length];
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31">
+                    <rect width="88" height="31" fill="${pal.bg}"/>
+                    <rect x="0.5" y="0.5" width="87" height="30" fill="none" stroke="${pal.border}" stroke-width="1"/>
+                    <rect x="3" y="4" width="12" height="23" fill="${pal.accent}"/>
+                    <rect x="5" y="6" width="8" height="8" fill="${pal.bg}"/>
+                    <text x="52" y="14" font-family="Verdana, sans-serif" font-size="7.5" font-weight="bold" fill="${pal.text}" text-anchor="middle">${label}</text>
+                    <text x="52" y="24" font-family="monospace" font-size="6.5" fill="${pal.accent}" text-anchor="middle">[88x31 GIF]</text>
+                </svg>`;
+                img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+            });
+        });
+    })();
+
+    const defaultCoverSvg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+            <rect width="64" height="64" fill="#120818"/>
+            <rect x="3" y="3" width="58" height="58" fill="none" stroke="#ff3366" stroke-width="2"/>
+            <text x="32" y="29" font-family="monospace" font-size="9" font-weight="bold" fill="#ff6699" text-anchor="middle">HAUNTED</text>
+            <text x="32" y="42" font-family="monospace" font-size="9" font-weight="bold" fill="#00ff66" text-anchor="middle">MOUND</text>
+        </svg>`
+    );
+
+    const tracks = [
+        {
+            title: '1. Sematary & Ghost Mountain - Heffalumps',
+            src: 'files/sematary/heffalumps.mp3',
+            cover: 'files/sematary/covers/heffalumps.jpg'
+        },
+        {
+            title: '2. Sematary & Ghost Mountain - Hogs',
+            src: 'files/sematary/hogs.mp3',
+            cover: 'files/sematary/covers/rainbow_bridge_2.jpg'
+        },
+        {
+            title: '3. Sematary & Ghost Mountain - Skin Mask',
+            src: 'files/sematary/skin_mask.mp3',
+            cover: 'files/sematary/covers/grave_house.jpg'
+        },
+        {
+            title: "4. Sematary - God's Light Burns Upon My Flesh",
+            src: 'files/sematary/gods_light_burns_upon_my_flesh.mp3',
+            cover: 'files/sematary/covers/rainbow_bridge_3.jpg'
+        },
+        {
+            title: '5. Sematary & Slug Christ - Skinwalker',
+            src: 'files/sematary/skinwalker.mp3',
+            cover: 'files/sematary/covers/rainbow_bridge_2.jpg'
+        }
+    ];
+
+    const audioEl = document.getElementById('winamp-audio');
+    const coverEl = document.getElementById('player-cover');
+    const seekEl = document.getElementById('player-seek');
+    const volEl = document.getElementById('player-vol');
+    const statusMsgEl = document.getElementById('player-status-msg');
+    const playlistEl = document.getElementById('winamp-playlist');
+
+    let currentTrackIdx = 0;
+    let isSeeking = false;
+    let eqInterval = null;
+
+    coverEl.addEventListener('error', () => {
+        coverEl.src = defaultCoverSvg;
+    });
+
+    function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '00:00';
+        const total = Math.floor(sec);
+        const mins = String(Math.floor(total / 60)).padStart(2, '0');
+        const secs = String(total % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+    }
+
+    function animateEQ(active) {
+        const bars = document.querySelectorAll('#eq-visualizer .eq-bar');
+        bars.forEach(bar => {
+            bar.style.height = active ? (Math.floor(Math.random() * 14) + 3) + 'px' : '4px';
+        });
+    }
+
+    function setEQActive(active) {
+        if (eqInterval) {
+            clearInterval(eqInterval);
+            eqInterval = null;
+        }
+        if (active) {
+            animateEQ(true);
+            eqInterval = setInterval(() => animateEQ(true), 130);
+        } else {
+            animateEQ(false);
+        }
+    }
+
+    function renderPlaylist() {
+        playlistEl.innerHTML = tracks.map((t, idx) => {
+            const activeClass = idx === currentTrackIdx ? 'winamp-pl-item active' : 'winamp-pl-item';
+            const badge = t.isLocal ? 'LOCAL' : 'MP3';
+            const thumbSrc = t.cover || defaultCoverSvg;
+            return `<div class="${activeClass}" data-track-idx="${idx}">
+                <div class="winamp-pl-left">
+                    <img class="winamp-pl-thumb" src="${thumbSrc}" alt="">
+                    <span>${t.title}</span>
+                </div>
+                <span>[${badge}]</span>
+            </div>`;
+        }).join('');
+
+        playlistEl.querySelectorAll('.winamp-pl-thumb').forEach(thumb => {
+            thumb.addEventListener('error', () => {
+                thumb.src = defaultCoverSvg;
+            });
+        });
+
+        playlistEl.querySelectorAll('.winamp-pl-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const idx = parseInt(item.getAttribute('data-track-idx'), 10);
+                if (!Number.isNaN(idx)) {
+                    selectTrack(idx, true);
+                }
+            });
+        });
+    }
+
+    function updatePlayerUI() {
+        const track = tracks[currentTrackIdx];
+        const trackEl = document.getElementById('player-track-name');
+        let stateLabel = '(Stopped)';
+        if (!audioEl.paused) {
+            stateLabel = '(Playing)';
+        } else if (audioEl.currentTime > 0 && !audioEl.ended) {
+            stateLabel = '(Paused)';
+        }
+        trackEl.textContent = `${track.title} ${stateLabel}`;
+        coverEl.src = track.cover || defaultCoverSvg;
+        coverEl.alt = `${track.title} cover`;
+
+        const currentFormatted = formatTime(audioEl.currentTime);
+        document.getElementById('player-timer').textContent = currentFormatted;
+        document.getElementById('player-pos').textContent = currentFormatted;
+        document.getElementById('player-dur').textContent = formatTime(audioEl.duration);
+
+        if (!isSeeking && isFinite(audioEl.duration) && audioEl.duration > 0) {
+            seekEl.max = audioEl.duration;
+            seekEl.value = audioEl.currentTime;
+        }
+        renderPlaylist();
+    }
+
+    function setTrackSource(idx) {
+        currentTrackIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
+        audioEl.src = tracks[currentTrackIdx].src;
+        audioEl.load();
+        seekEl.value = 0;
+        statusMsgEl.textContent = '';
+        updatePlayerUI();
+    }
+
+    function selectTrack(idx, autoPlay) {
+        setTrackSource(idx);
+        if (autoPlay) {
+            playMusic();
+        }
+    }
+
+    async function playMusic() {
+        if (!audioEl.getAttribute('src')) {
+            setTrackSource(currentTrackIdx);
+        }
+        try {
+            await audioEl.play();
+            statusMsgEl.textContent = '';
+        } catch (err) {
+            statusMsgEl.textContent = `Could not play "${tracks[currentTrackIdx].title}". Add the MP3 at ${tracks[currentTrackIdx].src} or click "Load Audio".`;
+        }
+        updatePlayerUI();
+    }
+
+    function pauseMusic() {
+        audioEl.pause();
+        updatePlayerUI();
+    }
+
+    function stopMusic() {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        setEQActive(false);
+        updatePlayerUI();
+    }
+
+    function nextTrack() {
+        const wasPlaying = !audioEl.paused;
+        setTrackSource(currentTrackIdx + 1);
+        if (wasPlaying) playMusic();
+    }
+
+    function prevTrack() {
+        const wasPlaying = !audioEl.paused;
+        setTrackSource(currentTrackIdx - 1);
+        if (wasPlaying) playMusic();
+    }
+
+    function loadLocalFiles(event) {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+
+        const startIdx = tracks.length;
+        files.forEach((file, i) => {
+            const cleanName = file.name.replace(/\.[^/.]+$/, '');
+            tracks.push({
+                title: `${startIdx + i + 1}. ${cleanName}`,
+                src: URL.createObjectURL(file),
+                cover: defaultCoverSvg,
+                isLocal: true
+            });
+        });
+
+        selectTrack(startIdx, true);
+        statusMsgEl.textContent = `Loaded ${files.length} local track(s) into playlist.`;
+        event.target.value = '';
+    }
+
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            if (tabId) switchTab(tabId);
+        });
+    });
+
+    const webringPrev = document.getElementById('webring-prev');
+    if (webringPrev) {
+        webringPrev.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchTab('home');
+        });
+    }
+
+    const copyBtn = document.getElementById('btn-copy-link');
+    if (copyBtn) copyBtn.addEventListener('click', copyLinkCode);
+
+    document.getElementById('btn-prev').addEventListener('click', prevTrack);
+    document.getElementById('btn-play').addEventListener('click', playMusic);
+    document.getElementById('btn-pause').addEventListener('click', pauseMusic);
+    document.getElementById('btn-stop').addEventListener('click', stopMusic);
+    document.getElementById('btn-next').addEventListener('click', nextTrack);
+    document.getElementById('local-audio-input').addEventListener('change', loadLocalFiles);
+
+    audioEl.volume = parseFloat(volEl.value);
+    volEl.addEventListener('input', () => {
+        audioEl.volume = parseFloat(volEl.value);
+    });
+
+    seekEl.addEventListener('mousedown', () => { isSeeking = true; });
+    seekEl.addEventListener('touchstart', () => { isSeeking = true; }, { passive: true });
+    seekEl.addEventListener('input', () => {
+        document.getElementById('player-pos').textContent = formatTime(parseFloat(seekEl.value));
+    });
+    seekEl.addEventListener('change', () => {
+        audioEl.currentTime = parseFloat(seekEl.value);
+        isSeeking = false;
+        updatePlayerUI();
+    });
+
+    audioEl.addEventListener('play', () => {
+        setEQActive(true);
+        updatePlayerUI();
+    });
+    audioEl.addEventListener('pause', () => {
+        setEQActive(false);
+        updatePlayerUI();
+    });
+    audioEl.addEventListener('timeupdate', updatePlayerUI);
+    audioEl.addEventListener('loadedmetadata', updatePlayerUI);
+    audioEl.addEventListener('ended', nextTrack);
+    audioEl.addEventListener('error', () => {
+        setEQActive(false);
+        if (audioEl.getAttribute('src')) {
+            statusMsgEl.textContent = `Missing audio file at "${tracks[currentTrackIdx].src}". Put your MP3 there or click "Load Audio".`;
+        }
+        updatePlayerUI();
+    });
+
+    setTrackSource(0);
+</script>
+
+</body>
+</html>
