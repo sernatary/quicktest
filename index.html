@@ -50,7 +50,7 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 .nav-btn span:last-child{color:var(--dim);font:11px var(--mono)}
 .nav-btn:hover,.retro-btn:hover,.link-btn:hover{filter:brightness(1.25)}
 .nav-btn:active,.retro-btn:active{filter:brightness(.85)}
-.nav-btn.active,.retro-btn.primary{background:linear-gradient(#4aa3ff,var(--blue));border-color:rgba(255,255,255,.3)}
+.nav-btn.active,.retro-btn.primary,.retro-btn[aria-pressed=true]{background:linear-gradient(#4aa3ff,var(--blue));border-color:rgba(255,255,255,.3)}
 .nav-btn.active span:last-child{color:#fff}
 .status-table{width:100%;border-collapse:collapse;font-size:12px}.status-table td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.status-table tr:last-child td{border:0}.status-label{font-weight:600;color:var(--dim)!important}
 .code-snippet-box{width:100%;height:56px;font:10px var(--mono);background:rgba(0,0,0,.4);color:var(--text);border:1px solid var(--line);border-radius:8px;resize:none;padding:6px;margin-top:6px}
@@ -81,6 +81,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .vz-pname{position:absolute;top:10px;left:10px;right:10px;font:600 12px var(--font);padding:5px 12px;border-radius:99px;width:fit-content;max-width:100%;background:rgba(0,0,0,.5);backdrop-filter:blur(14px);color:#fff;opacity:0;transition:opacity .4s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.vz-pname.show{opacity:1}
 .vz-now{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 6px;border-radius:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);max-width:calc(100% - 20px);font:600 12px var(--font);color:#fff}
 .vz-now img{width:34px;height:34px;border-radius:7px;object-fit:cover}.vz-now span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vz-stage{max-height:56vh;width:100%}
+.vz-idle>div{display:flex;flex-direction:column;align-items:center;gap:12px}
+.vz-bigplay{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#fff;font-size:24px;padding-left:5px;cursor:pointer;transition:transform .15s,background .15s}
+.vz-bigplay:hover{transform:scale(1.08);background:rgba(10,132,255,.7)}
+.vz-vol{margin-left:auto;display:flex;align-items:center;gap:6px}.vz-vol input{width:90px}
+label.retro-btn{display:inline-flex;align-items:center;cursor:pointer}
+#tab-milkdrop .winamp-playlist{max-height:170px}
+.sidebar-col .titlebar-left{margin-right:0}
 .vz-row{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
 .vz-row select{flex:1;min-width:140px;font:12px var(--font);color:var(--text);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:8px;padding:5px 8px}.vz-row select option{background:#1c1e2c}
 .footer-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px}
@@ -274,6 +282,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                                 <button type="button" class="retro-btn" id="btn-pause">⏸ Pause</button>
                                 <button type="button" class="retro-btn" id="btn-stop">⏹ Stop</button>
                                 <button type="button" class="retro-btn" id="btn-next">⏭ Next</button>
+                                <button type="button" class="retro-btn" id="btn-loop" aria-pressed="false" title="Repeat the current song">🔁 Loop: Off</button>
                                 <label class="retro-btn" style="margin-left: auto; cursor: pointer;">
                                     📂 Load Audio
                                     <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;">
@@ -364,14 +373,13 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                     <div class="window-body">
                         <div class="vz-stage" id="vz-stage" title="Double-click for fullscreen">
                             <canvas id="vz-canvas"></canvas>
-                            <div class="vz-idle" id="vz-idle">Press ▶ Play to start the MilkDrop visualizer.</div>
+                            <div class="vz-idle" id="vz-idle"><div><button type="button" class="vz-bigplay" id="vz-bigplay" aria-label="Play">▶</button><div>Press play to start the MilkDrop visualizer</div></div></div>
                             <div class="vz-pname" id="vz-pname"></div>
                             <div class="vz-now"><img id="vz-cover" alt=""><span id="vz-track"></span></div>
                         </div>
                         <audio id="vz-audio" preload="metadata"></audio>
                         <div class="winamp-scrubber-row" style="font-family:var(--mono)">
                             <span id="vz-pos">00:00</span><input type="range" id="vz-seek" min="0" max="100" value="0" step="0.1" style="flex:1" aria-label="Seek track"><span id="vz-dur">00:00</span>
-                            <label for="vz-vol">VOL</label><input type="range" id="vz-vol" min="0" max="1" step="0.02" value="0.8" style="width:70px" aria-label="Volume">
                         </div>
                         <div class="vz-row">
                             <button type="button" class="retro-btn" id="vz-prev">⏮ Prev</button>
@@ -379,7 +387,9 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                             <button type="button" class="retro-btn" id="vz-pause">⏸ Pause</button>
                             <button type="button" class="retro-btn" id="vz-stop">⏹ Stop</button>
                             <button type="button" class="retro-btn" id="vz-next">⏭ Next</button>
-                            <label class="retro-btn" style="margin-left:auto">📂 Load Audio<input type="file" id="vz-file" accept="audio/*" multiple style="display:none"></label>
+                                <button type="button" class="retro-btn" id="vz-loop" aria-pressed="false" title="Repeat the current song">🔁 Loop: Off</button>
+                            <span class="vz-vol"><span aria-hidden="true">🔊</span><input type="range" id="vz-vol" min="0" max="1" step="0.02" value="0.8"  aria-label="Volume"></span>
+                            <label class="retro-btn">📂 Load Audio<input type="file" id="vz-file" accept="audio/*" multiple style="display:none"></label>
                         </div>
                         <div class="vz-row">
                             <button type="button" class="retro-btn" id="vz-ppre">◀ Preset</button>
@@ -901,7 +911,7 @@ sel.innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('
 const f=()=>{raf=requestAnimationFrame(f);if(!a.paused&&stage.offsetParent)viz.render()};f();setInterval(()=>{if(auto&&!a.paused)go(rnd(),2.7)},25000)}
 catch(e){failed=true;idle.hidden=false;idle.textContent='MilkDrop could not start: '+e.message+' Audio still plays.'}loading=false}
 const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
-on('vz-play','click',play);on('vz-pause','click',()=>a.pause());on('vz-stop','click',()=>{a.pause();a.currentTime=0;ui()});
+on('vz-play','click',play);on('vz-bigplay','click',play);on('vz-pause','click',()=>a.pause());on('vz-stop','click',()=>{a.pause();a.currentTime=0;ui()});
 const step=d=>{const w=!a.paused;setSrc(idx+d);if(w)play()};on('vz-next','click',()=>step(1));on('vz-prev','click',()=>step(-1));a.addEventListener('ended',()=>step(1));
 on('vz-pnext','click',()=>viz&&go(rnd(),2.7));on('vz-ppre','click',()=>{if(viz&&hist.length>1){hist.pop();go(hist.pop(),2.7)}});
 sel.addEventListener('change',()=>viz&&go(+sel.value,1.5));
@@ -920,5 +930,11 @@ const clk=$('clock'),tick=()=>clk.textContent=new Date().toLocaleString([],{week
 })();
 </script>
 
+<script>
+[['btn-loop','winamp-audio'],['vz-loop','vz-audio']].forEach(([b,a])=>{
+  const btn=document.getElementById(b),el=document.getElementById(a);
+  btn.addEventListener('click',()=>{el.loop=!el.loop;btn.setAttribute('aria-pressed',el.loop);btn.textContent='🔁 Loop: '+(el.loop?'On':'Off')});
+});
+</script>
 </body>
 </html>
