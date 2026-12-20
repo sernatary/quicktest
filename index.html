@@ -13,7 +13,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>~*~ Zaryan's Corner of the Web ~*~ [Est. 2009]</title>
     <link rel="icon" type="image/x-icon" href="files/SETUP01.ICO">
-    <style>
+    <!-- [STYLES - Page colors, spacing and animations] -->
+<style>
+/* [COLORS AND FONTS] */
 :root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--glass:rgba(24,25,34,.76);--line:rgba(255,255,255,.11);--text:#f2f3f8;--dim:rgba(232,236,250,.62);--blue:#0a84ff;--green:#30d158;--yellow:#ffd60a;--pink:#ff6fb5;--cyan:#64d2ff;--red:#ff453a}
 *{box-sizing:border-box}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
@@ -21,13 +23,16 @@ body{margin:0;padding:44px 14px 20px;min-height:100vh;color:var(--text);font:13p
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 body::before{background:linear-gradient(rgba(40,28,8,.12),rgba(40,28,8,.22)),url("files/liminal_bg.jpg") center/cover no-repeat #cdbf9a}
 body::after{background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(20,14,2,.6) 100%),url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22220%22%20height=%22220%22%3E%3Cfilter%20id=%22n%22%3E%3CfeTurbulence%20type=%22fractalNoise%22%20baseFrequency=%22.85%22%20numOctaves=%222%22%20stitchTiles=%22stitch%22/%3E%3CfeColorMatrix%20values=%220%200%200%200%20.5%20%200%200%200%200%20.5%20%200%200%200%200%20.5%20%200%200%200%20.55%200%22/%3E%3C/filter%3E%3Crect%20width=%22220%22%20height=%22220%22%20filter=%22url%28%23n%29%22/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.9}
+/* [TOP MENU BAR] */
 .menubar .logo{display:flex}.menubar .logo svg{width:15px;height:15px;fill:#fff}
+/* [SITE HEADER] */
 .header-banner{background-color:rgba(20,22,32,.62)}
 a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .menubar{position:fixed;inset:0 0 auto;height:28px;z-index:50;display:flex;align-items:center;gap:18px;padding:0 16px;background:rgba(18,20,32,.55);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-bottom:1px solid var(--line);font-size:12.5px;user-select:none}
 .menubar b{font-weight:650}.menubar span{color:var(--dim)}.menubar i{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim)}
 .page-wrapper{max-width:980px;margin:0 auto}
+/* [WINDOWS AND TITLE BARS] */
 .retro-window{background:var(--glass);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.6);margin-bottom:14px;overflow:hidden}
 .titlebar{display:flex;align-items:center;height:38px;padding:0 12px;gap:12px;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.02));border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;user-select:none}
 .titlebar-controls{order:-1;display:flex;gap:8px}
@@ -45,12 +50,15 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 .site-subtitle{color:var(--cyan);font:12px var(--mono);margin:6px 0 0}
 .blink-tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;animation:blink 1.4s ease-in-out infinite;vertical-align:middle}
 @keyframes blink{50%{opacity:.35}}
+/* [SCROLLING TEXT] */
 .marquee-bar{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:10px;padding:6px 0;margin-bottom:14px;font:600 12px var(--mono);color:var(--green);overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .ticker-track{display:inline-flex;animation:tick 28s linear infinite}
 .ticker-track span{padding-right:5rem}@keyframes tick{to{transform:translateX(-50%)}}
+/* [PAGE LAYOUT] */
 .layout-grid{display:flex;gap:14px;align-items:flex-start}.sidebar-col{width:230px;flex-shrink:0}.main-col{flex:1;min-width:0}
 @media(max-width:720px){.layout-grid{flex-direction:column}.sidebar-col{width:100%}.menubar span{display:none}}
 @media(max-width:560px){.header-banner>div:last-child{display:none}}
+/* [BUTTONS AND NAVIGATION] */
 .nav-list{display:flex;flex-direction:column;gap:6px}
 .nav-btn,.retro-btn,.link-btn{font:600 12px var(--font);color:var(--text);cursor:pointer;border:1px solid var(--line);border-radius:8px;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);transition:filter .15s,background .15s}
 .nav-btn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:8px 11px}
@@ -66,6 +74,7 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
 .changelog-scroll{max-height:170px;overflow-y:auto;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px}
 .changelog-entry{margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--line)}.changelog-entry:last-child{border:0;margin:0;padding:0}
 .changelog-date{background:var(--blue);color:#fff;font:600 11px var(--mono);padding:1px 7px;border-radius:99px}
+/* [MUSIC PLAYER] */
 .winamp-box{background:rgba(8,10,18,.62);border:1px solid var(--line);border-radius:12px;color:var(--green);font-family:var(--mono);padding:12px;margin-top:14px}
 .winamp-header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 10.5px var(--font);color:var(--dim);margin-bottom:10px}
 .winamp-lcd{background:#02060a;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -82,6 +91,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .winamp-pl-left{display:flex;align-items:center;gap:8px;min-width:0}.winamp-pl-thumb{width:20px;height:20px;object-fit:cover;border-radius:4px;flex-shrink:0}
 .winamp-pl-item:last-child{border:0}.winamp-pl-item:hover{background:rgba(255,255,255,.08);color:#fff}.winamp-pl-item.active{background:var(--blue);color:#fff;font-weight:600}
 .eq-bars{display:inline-flex;align-items:flex-end;gap:2px;height:18px}.eq-bar{width:3px;height:4px;border-radius:2px;background:var(--green);transition:height .12s}
+/* [MILKDROP VISUALIZER] */
 .vz-stage{position:relative;aspect-ratio:16/9;background:#04050b;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .vz-stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}.vz-stage canvas{width:100%;height:100%;display:block}
 .vz-idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:13px;background:radial-gradient(circle at 50% 40%,rgba(88,86,214,.35),transparent 60%)}
@@ -107,6 +117,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
 .webring-box a{font-weight:600}
 
 
+/* [GLASS AND MOTION] */
 /* Responsive glass surfaces and motion */
 :root{--glass:rgba(22,27,42,.68);--line:rgba(211,226,255,.16)}
 body{padding:48px clamp(10px,2.5vw,24px) 24px}
@@ -163,6 +174,26 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 
 .banner-trees img{display:block;width:100%;height:auto;object-fit:contain;border-radius:0}
 .menubar .logo svg{width:17px;height:17px;fill:#fff}
+
+/* [EQUALIZER - Matching glass panel and frequency sliders] */
+.eq-layout{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:14px;align-items:start}
+.deck-main{min-width:0}
+.audio-eq{min-width:0;background:rgba(8,12,22,.45);border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:9px}
+.eq-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+#eq-toggle[aria-pressed="true"]{background:linear-gradient(#4aa3ff,var(--blue))}
+.eq-preset-label,.eq-readout,.eq-scale{font:11px var(--mono);color:var(--dim)}
+#eq-preset{width:100%;padding:6px;color:var(--text);background:#252a3b;border:1px solid var(--line);border-radius:7px}
+.eq-scale{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.eq-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 3px}
+.eq-band{display:flex;flex-direction:column;align-items:center;gap:4px;font:10px var(--mono);color:var(--dim)}
+.eq-band input[type=range]{writing-mode:vertical-lr;direction:rtl;appearance:auto;-webkit-appearance:auto;width:18px;height:82px;background:transparent;accent-color:var(--blue);cursor:pointer}
+.eq-band output{font-size:9px;color:var(--cyan);white-space:nowrap}
+.eq-readout{min-height:16px}
+.audio-eq.is-bypassed .eq-bands{opacity:.55}
+@media(max-width:900px){.eq-layout{grid-template-columns:minmax(0,1fr) 160px}}
+@media(max-width:720px){.eq-layout{grid-template-columns:minmax(0,1fr)}.eq-bands{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:420px){.eq-bands{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -170,7 +201,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 
 <div class="page-wrapper">
 
-    <header class="header-banner">
+    <!-- [MESSAGES - Site title and subtitle] -->
+<header class="header-banner">
         
         <div class="brand-copy">
             <div class="brand-meta"><span class="blink-tag">EST. 2009</span><span class="system-label">SYSTEM: Linux Mint XFCE / Windows 11</span></div>
@@ -180,13 +212,15 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
     <div class="banner-trees"><img src="https://www.3dgifmaker.com/i/SGq9Ziw7Kzw.gif" alt="Spinning tree"></div>
     </header>
 
-    <div class="marquee-bar">
+    <!-- [MESSAGES - Scrolling welcome text] -->
+<div class="marquee-bar">
         <div class="ticker-track"><span>*** Welcome to Zaryan's Corner of the Web! Best viewed in 1024x768 with Netscape Navigator. SHOUTOUT SHAYLA AND XANDER CRUZ *** Sematary audio loaded in Winamp! *** Last updated: December 20th 2026 ***</span><span aria-hidden="true">*** Welcome to Zaryan's Corner of the Web! Best viewed in 1024x768 with Netscape Navigator. SHOUTOUT SHAYLA AND XANDER CRUZ *** Sematary audio loaded in Winamp! *** Last updated: December 18, 2026 ***</span></div>
     </div>
 
     <div class="layout-grid">
 
-        <aside class="sidebar-col">
+        <!-- [NAVIGATION AND STATUS - Sidebar menu and status] -->
+<aside class="sidebar-col">
 
             <div class="retro-window">
                 <div class="titlebar">
@@ -197,7 +231,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
                     <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                 </div>
                 <div class="window-body">
-                    <nav class="nav-list" aria-label="Main Navigation">
+                    <!-- [NAVIGATION - Menu button labels] -->
+<nav class="nav-list" aria-label="Main Navigation">
                         <button type="button" class="nav-btn active" data-tab="home">
                             <span>🏠 Home</span>
                             <span>----&gt;</span>
@@ -252,9 +287,11 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 
         </aside>
 
-        <main class="main-col">
+        <!-- [PAGE CONTENT - Main pages] -->
+<main class="main-col">
 
-            <section id="tab-home" class="tab-panel active">
+            <!-- [HOME - Welcome message, updates and music player] -->
+<section id="tab-home" class="tab-panel active">
                 <div class="retro-window">
                     <div class="titlebar">
                         <div class="titlebar-left">
@@ -353,7 +390,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
                 </div>
             </section>
 
-            <section id="tab-about" class="tab-panel">
+            <!-- [ABOUT ME - Biography and computer setup] -->
+<section id="tab-about" class="tab-panel">
                 <div class="retro-window">
                     <div class="titlebar">
                         <div class="titlebar-left">
@@ -384,7 +422,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
                 </div>
             </section>
 
-            <section id="tab-links" class="tab-panel">
+            <!-- [COOL LINKS - Bookmarks and web ring] -->
+<section id="tab-links" class="tab-panel">
                 <div class="retro-window">
                     <div class="titlebar">
                         <div class="titlebar-left">
@@ -423,10 +462,11 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
                 </div>
             </section>
 
-                    <section id="tab-milkdrop" class="tab-panel">
+                    <!-- [MILKDROP - Visualizer and playback controls] -->
+<section id="tab-milkdrop" class="tab-panel">
                 <div class="retro-window">
                     <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>WINAMP + MILKDROP — Sematary Visual Deck</span></div><div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div></div>
-                    <div class="window-body">
+                    <div class="window-body eq-layout"><div class="deck-main">
                         <div class="vz-stage" id="vz-stage" title="Double-click for fullscreen">
                             <canvas id="vz-canvas"></canvas>
                             <div class="vz-idle" id="vz-idle"><div><button type="button" class="vz-bigplay" id="vz-bigplay" aria-label="Play">▶</button><div>Press play to start the MilkDrop visualizer</div></div></div>
@@ -456,6 +496,22 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
                         </div>
                         <div id="vz-status" style="font-size:11px;color:var(--yellow);margin-top:8px;min-height:15px"></div>
                         <div class="winamp-playlist" id="vz-playlist" style="margin-top:6px"></div>
+</div>
+<!-- [EQUALIZER - Audio presets and frequency controls] -->
+<aside class="audio-eq" aria-label="Audio equalizer">
+  <div class="eq-heading"><strong>Equalizer</strong><button type="button" id="eq-toggle" class="retro-btn" aria-pressed="true">On</button></div>
+  <label class="eq-preset-label" for="eq-preset">Sound preset</label>
+  <select id="eq-preset">
+    <option value="flat">Flat</option><option value="bass">Bass boost</option>
+    <option value="treble">Treble boost</option><option value="vocal">Vocal</option>
+    <option value="rock">Rock</option><option value="electronic">Electronic</option>
+    <option value="warm">Warm</option><option value="custom" disabled>Custom</option>
+  </select>
+  <div class="eq-scale"><span>+12 dB</span><span>0</span><span>−12 dB</span></div>
+  <div id="eq-bands" class="eq-bands"></div>
+  <button type="button" id="eq-reset" class="retro-btn">Reset to flat</button>
+  <div id="eq-readout" class="eq-readout" aria-live="polite">Flat · 0 dB</div>
+</aside>
                     </div>
                 </div>
             </section>
@@ -465,7 +521,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 
     <hr class="retro-hr">
 
-    <footer>
+    <!-- [FOOTER - Bottom of the page] -->
+<footer>
         <div class="retro-window" style="margin-bottom: 0;">
             <div class="titlebar">
                 <div class="titlebar-left">
@@ -569,6 +626,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 </div>
 
 <script>
+/* [FUNCTIONS - Switch pages] */
     function switchTab(tabId) {
         if (tabId === 'milkdrop' && window.preloadMilkdrop) window.preloadMilkdrop().catch(() => {});
         const panels = document.querySelectorAll('.tab-panel');
@@ -583,6 +641,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
         });
     }
 
+/* [FUNCTIONS - Copy the site link] */
     function copyLinkCode() {
         const textarea = document.getElementById('link-code');
         if (!textarea) return;
@@ -599,6 +658,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
         }
     }
 
+/* [FUNCTIONS - Replace missing web buttons] */
     (function setup88x31Fallbacks() {
         const palettes = [
             { bg: '#000080', border: '#00ffff', accent: '#ffff00', text: '#ffffff' },
@@ -628,6 +688,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
         });
     })();
 
+/* [IMAGES - Fallback album cover] */
     const defaultCoverSvg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
             <rect width="64" height="64" fill="#120818"/>
@@ -637,6 +698,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
         </svg>`
     );
 
+/* [MUSIC - Song names, audio paths and cover paths] */
 const tracks = [
         {
             title: '1. Sematary & Ghost Mountain - Heffalumps',
@@ -702,6 +764,7 @@ const tracks = [
     
    
 
+/* [PLAYER - Audio controls and state] */
     const audioEl = document.getElementById('winamp-audio');
     const coverEl = document.getElementById('player-cover');
     const seekEl = document.getElementById('player-seek');
@@ -717,6 +780,7 @@ const tracks = [
         coverEl.src = defaultCoverSvg;
     });
 
+/* [FUNCTIONS - Format playback times] */
     function formatTime(sec) {
         if (!isFinite(sec) || sec < 0) return '00:00';
         const total = Math.floor(sec);
@@ -745,6 +809,7 @@ const tracks = [
         }
     }
 
+/* [FUNCTIONS - Display playlist and player details] */
     function renderPlaylist() {
         playlistEl.innerHTML = tracks.map((t, idx) => {
             const activeClass = idx === currentTrackIdx ? 'winamp-pl-item active' : 'winamp-pl-item';
@@ -800,6 +865,7 @@ const tracks = [
         renderPlaylist();
     }
 
+/* [FUNCTIONS - Play, pause and change tracks] */
     function setTrackSource(idx) {
         currentTrackIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
         audioEl.src = tracks[currentTrackIdx].src;
@@ -853,6 +919,7 @@ const tracks = [
         if (wasPlaying) playMusic();
     }
 
+/* [FUNCTIONS - Load audio from the visitor device] */
     function loadLocalFiles(event) {
         const files = Array.from(event.target.files || []);
         if (!files.length) return;
@@ -873,6 +940,7 @@ const tracks = [
         event.target.value = '';
     }
 
+/* [EVENTS - Connect navigation and playback buttons] */
     document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
             const tabId = btn.getAttribute('data-tab');
@@ -936,23 +1004,102 @@ const tracks = [
     setTrackSource(0);
 </script>
 
+
 <script>
+/* [FUNCTIONS - Equalizer presets, filters and controls] */
+(function(){
+  const frequencies=[31,62,125,250,500,1000,2000,4000,8000,16000];
+  const presets={
+    flat:[0,0,0,0,0,0,0,0,0,0],
+    bass:[7,6,4,2,0,0,0,0,0,0],
+    treble:[0,0,0,0,0,1,3,4,5,5],
+    vocal:[-3,-2,0,2,4,4,3,1,-1,-2],
+    rock:[5,4,2,-1,-3,-1,2,4,5,4],
+    electronic:[6,5,2,0,-2,1,2,4,5,4],
+    warm:[3,3,2,1,0,-1,-1,-2,-2,-2]
+  };
+  const $=id=>document.getElementById(id);
+  const select=$('eq-preset'),toggle=$('eq-toggle'),bands=$('eq-bands'),readout=$('eq-readout');
+  let values=[...presets.flat],enabled=true,filters=[],output;
+  try {
+    const saved=JSON.parse(localStorage.getItem('deckEqualizer')||'null');
+    if(saved && Array.isArray(saved.values) && saved.values.length===10 && saved.values.every(v=>Number.isFinite(v)&&v>=-12&&v<=12)){
+      values=saved.values; enabled=saved.enabled!==false;
+    }
+  } catch(e){}
+  const controls=frequencies.map((hz,i)=>{
+    const label=document.createElement('label');label.className='eq-band';
+    const name=hz>=1000?(hz/1000)+'k':String(hz);
+    label.innerHTML='<span>'+name+'</span><input type="range" min="-12" max="12" step="1" aria-label="'+hz+' Hz gain"><output></output>';
+    bands.appendChild(label);
+    const input=label.querySelector('input'),out=label.querySelector('output');
+    input.addEventListener('input',()=>{values[i]=Number(input.value);refresh()});
+    return {input,out};
+  });
+  function refresh(){
+    const match=Object.keys(presets).find(k=>presets[k].every((v,i)=>v===values[i]));
+    select.value=match||'custom';
+    toggle.textContent=enabled?'On':'Off';toggle.setAttribute('aria-pressed',String(enabled));
+    bands.closest('.audio-eq').classList.toggle('is-bypassed',!enabled);
+    controls.forEach(({input,out},i)=>{input.value=values[i];out.textContent=(values[i]>0?'+':'')+values[i]});
+    if(filters.length){
+      filters.forEach((f,i)=>f.gain.setTargetAtTime(enabled?values[i]:0,f.context.currentTime,.025));
+      const headroom=enabled?Math.max(0,...values):0;
+      output.gain.setTargetAtTime(Math.pow(10,-headroom/20),output.context.currentTime,.025);
+    }
+    readout.textContent=enabled?(select.options[select.selectedIndex].text+' · '+(match==='flat'?'0 dB':'EQ active')):'Bypassed';
+    try{localStorage.setItem('deckEqualizer',JSON.stringify({values,enabled}))}catch(e){}
+  }
+  window.createDeckEqualizer=(context,source)=>{
+    filters=frequencies.map((hz,i)=>{
+      const f=context.createBiquadFilter();
+      f.type=i===0?'lowshelf':i===9?'highshelf':'peaking';
+      f.frequency.value=Math.min(hz,context.sampleRate/2-1);
+      f.Q.value=1;f.gain.value=enabled?values[i]:0;
+      return f;
+    });
+    output=context.createGain();
+    let node=source;filters.forEach(f=>{node.connect(f);node=f});
+    node.connect(output);output.connect(context.destination);refresh();
+    return output;
+  };
+  select.addEventListener('change',()=>{if(presets[select.value]){values=[...presets[select.value]];refresh()}});
+  toggle.addEventListener('click',()=>{enabled=!enabled;refresh()});
+  $('eq-reset').addEventListener('click',()=>{values=[...presets.flat];enabled=true;refresh()});
+  refresh();
+})();
+</script>
+
+<script>
+/* [FUNCTIONS - MilkDrop visualizer and controls] */
 (function(){
 const $=id=>document.getElementById(id);
 const a=$('vz-audio'),cv=$('vz-canvas'),stage=$('vz-stage'),idle=$('vz-idle'),seek=$('vz-seek'),st=$('vz-status'),pl=$('vz-playlist'),sel=$('vz-preset'),pname=$('vz-pname');
 const list=tracks.map(t=>({...t}));
-let idx=0,seeking=false,ctx,src,viz,presets,names=[],hist=[],auto=true,raf,loading=false,failed=false,pt,lp;
+let idx=0,seeking=false,ctx,src,eqOutput,viz,presets,names=[],hist=[],auto=true,raf,loading=false,failed=false,pt,lp;
 const U=['https://cdn.jsdelivr.net/npm/butterchurn@2.6.7/lib/butterchurn.min.js','https://cdn.jsdelivr.net/npm/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js'];
 const ls=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('Could not download the visualizer engine.'));document.head.appendChild(e)});
 const load=window.preloadMilkdrop=()=>lp||(lp=ls(U[0]).then(()=>ls(U[1])).catch(e=>{lp=null;throw e}));
-if(location.protocol.startsWith('http'))a.crossOrigin='anonymous';
+a.crossOrigin='anonymous';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function rp(){pl.innerHTML=list.map((t,i)=>`<div class="winamp-pl-item${i===idx?' active':''}" data-i="${i}"><div class="winamp-pl-left"><img class="winamp-pl-thumb" src="${t.cover||defaultCoverSvg}" alt=""><span>${esc(t.title)}</span></div><span>[${t.isLocal?'LOCAL':'MP3'}]</span></div>`).join('');pl.querySelectorAll('img').forEach(i=>i.onerror=()=>i.src=defaultCoverSvg)}
 function ui(){const t=list[idx];$('vz-track').textContent=t.title+(a.paused?(a.currentTime>0&&!a.ended?' (Paused)':' (Stopped)'):' (Playing)');const c=$('vz-cover');if(c.dataset.s!==t.title){c.dataset.s=t.title;c.src=t.cover||defaultCoverSvg;c.onerror=()=>c.src=defaultCoverSvg}
 $('vz-pos').textContent=formatTime(a.currentTime);$('vz-dur').textContent=formatTime(a.duration);if(!seeking&&a.duration>0){seek.max=a.duration;seek.value=a.currentTime}}
 function setSrc(i){idx=(i+list.length)%list.length;a.src=list[idx].src;a.load();seek.value=0;st.textContent='';rp();ui()}
-function graph(){if(ctx)return true;if(location.protocol==='file:'&&!list[idx].src.startsWith('blob:')){st.textContent='MilkDrop needs the site hosted on http(s). Audio plays normally; use Load Audio to test the visualizer locally.';return false}
-try{ctx=new(window.AudioContext||window.webkitAudioContext)();src=ctx.createMediaElementSource(a);src.connect(ctx.destination)}catch(e){ctx=null;return false}return true}
+function graph(){
+ if(ctx)return true;
+ try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtx)throw new Error('Web Audio is unavailable');
+   ctx=new AudioCtx();
+   src=ctx.createMediaElementSource(a);
+   eqOutput=window.createDeckEqualizer(ctx,src);
+   return true;
+ }catch(e){
+   st.textContent='Equalizer unavailable: '+e.message;
+   return false;
+ }
+}
 async function play(){if(!a.getAttribute('src'))setSrc(idx);const g=graph();if(ctx&&ctx.state==='suspended')ctx.resume();
 try{await a.play();if(g)st.textContent=''}catch(e){st.textContent=`Could not play "${list[idx].title}". Add the MP3 at ${list[idx].src} or click "Load Audio".`}if(g&&!failed)start();ui()}
 function size(){const r=stage.getBoundingClientRect(),s=Math.min(devicePixelRatio||1,1.5);let w=Math.round(r.width*s),h=Math.round(r.height*s);const m=Math.max(w,h);if(m>1600){w=Math.round(w*1600/m);h=Math.round(h*1600/m)}if(!w||!h)return;cv.width=w;cv.height=h;viz&&viz.setRendererSize(w,h)}
@@ -962,7 +1109,7 @@ const rnd=()=>Math.floor(Math.random()*names.length);
 async function start(){if(viz||loading)return;loading=true;idle.hidden=false;idle.textContent='Loading MilkDrop engine…';
 try{if(!document.createElement('canvas').getContext('webgl2'))throw new Error('This browser has no WebGL2 support.');await load();
 const B=window.butterchurn.default||window.butterchurn,P=window.butterchurnPresets.getPresets?window.butterchurnPresets:window.butterchurnPresets.default;
-size();viz=B.createVisualizer(ctx,cv,{width:cv.width,height:cv.height});viz.connectAudio(src);presets=P.getPresets();names=Object.keys(presets).sort((x,y)=>x.localeCompare(y));
+size();viz=B.createVisualizer(ctx,cv,{width:cv.width,height:cv.height});viz.connectAudio(eqOutput);presets=P.getPresets();names=Object.keys(presets).sort((x,y)=>x.localeCompare(y));
 sel.innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');idle.hidden=true;go(rnd(),0);
 const f=()=>{raf=requestAnimationFrame(f);if(!a.paused&&stage.offsetParent)viz.render()};f();setInterval(()=>{if(auto&&!a.paused)go(rnd(),2.7)},25000)}
 catch(e){failed=true;idle.hidden=false;idle.textContent='MilkDrop could not start: '+e.message+' Audio still plays.'}loading=false}
@@ -987,6 +1134,7 @@ const clk=$('clock'),tick=()=>clk.textContent=new Date().toLocaleString([],{week
 </script>
 
 <script>
+/* [FUNCTIONS - Repeat playback] */
 [['btn-loop','winamp-audio'],['vz-loop','vz-audio']].forEach(([b,a])=>{
   const btn=document.getElementById(b),el=document.getElementById(a);
   btn.addEventListener('click',()=>{el.loop=!el.loop;btn.setAttribute('aria-pressed',el.loop);btn.textContent='🔁 Loop: '+(el.loop?'On':'Off')});
@@ -994,6 +1142,7 @@ const clk=$('clock'),tick=()=>clk.textContent=new Date().toLocaleString([],{week
 </script>
 
 <script>
+/* [FUNCTIONS - Minimize and restore windows] */
 document.querySelectorAll('.minimize-btn').forEach(button => {
     const windowEl = button.closest('.retro-window');
     const title = windowEl.querySelector('.titlebar-left span:last-child')?.textContent.trim() || 'window';
