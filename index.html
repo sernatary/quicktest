@@ -195,6 +195,54 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:720px){.eq-layout{grid-template-columns:minmax(0,1fr)}.eq-bands{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:420px){.eq-bands{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
+
+/* [EQUALIZER - Keep the panel visible outside the clipped window] */
+.eq-layout .audio-eq{position:static;width:auto;margin-top:14px}
+.eq-layout .eq-bands{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media(min-width:1400px){
+ #tab-milkdrop .retro-window:has(.eq-layout){overflow:visible}
+ .eq-layout .audio-eq{position:absolute;left:calc(100% + 12px);top:0;width:176px;margin:0}
+ .eq-layout .eq-bands{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:500px){.eq-layout .eq-bands{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.retro-window:has(#webamp-host){overflow:visible}
+#webamp-host{isolation:isolate}
+.webamp-subnav{display:flex;gap:8px;margin-bottom:12px}
+.webamp-subnav .retro-btn[aria-current="page"]{background:#0a84ff}
+#webamp-host{position:relative;width:100%;overflow:hidden}
+#webamp-stage{position:relative;width:690px;height:370px;transform-origin:top left}
+#webamp-host{overflow:hidden}
+#tab-milkdrop:has(#webamp-host) .window-body{padding:12px}
+#tab-milkdrop:has(#webamp-host) #webamp-status:empty{display:none}
+
+/* [HEADER THEME - Warm tones from the page background] */
+.header-banner{
+ background:linear-gradient(120deg,rgba(91,76,51,.79),rgba(57,47,34,.75) 65%,rgba(79,62,40,.76));
+ border-color:rgba(231,209,169,.22);
+}
+.site-logo-title{
+ background:linear-gradient(110deg,#fff5df,#e8d2a4 55%,#fff1cf);
+ background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;
+ -webkit-text-fill-color:transparent;
+ color:#f5e7c9;text-shadow:none;
+}
+.header-banner .system-label,.header-banner .site-subtitle{color:#dfc594}
+.header-banner .blink-tag{background:#a75d3e;color:#fff3df}
+
+
+/* [SCROLLING TEXT - Smooth rainbow colors] */
+.ticker-track span{
+ background:linear-gradient(90deg,#ff5555,#ffb347,#ffe85c,#61ed80,#55dfff,#6894ff,#c779ff,#ff5555);
+ background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;
+ -webkit-text-fill-color:transparent;
+ text-shadow:none;
+ animation:rainbow-flow 8s linear infinite;
+}
+@keyframes rainbow-flow{from{background-position:0% 50%}to{background-position:200% 50%}}
+
 </style>
 </head>
 <body>
@@ -464,9 +512,25 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
             </section>
 
                     <!-- [MILKDROP - Visualizer and playback controls] -->
-<section id="tab-milkdrop" class="tab-panel">
+<section id="tab-milkdrop" class="tab-panel"><nav class="webamp-subnav" aria-label="Webamp versions">
+<button type="button" class="retro-btn" data-webamp-tab="milkdrop">Webamp OG</button>
+<button type="button" class="retro-btn" data-webamp-tab="legacy">Webamp Modern</button>
+</nav>
+  <div class="retro-window">
+    <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>Webamp OG</span></div></div>
+    <div class="window-body">
+
+      <div id="webamp-host"><div id="webamp-stage"></div></div>
+      <p id="webamp-status" role="status"></p>
+    </div>
+  </div>
+</section>
+<section id="tab-legacy" class="tab-panel"><nav class="webamp-subnav" aria-label="Webamp versions">
+<button type="button" class="retro-btn" data-webamp-tab="milkdrop">Webamp OG</button>
+<button type="button" class="retro-btn" data-webamp-tab="legacy">Webamp Modern</button>
+</nav>
                 <div class="retro-window">
-                    <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>WINAMP + MILKDROP — Sematary Visual Deck</span></div><div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div></div>
+                    <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>Webamp Modern</span></div><div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div></div>
                     <div class="window-body eq-layout"><div class="deck-main">
                         <div class="vz-stage" id="vz-stage" title="Double-click for fullscreen">
                             <canvas id="vz-canvas"></canvas>
@@ -629,7 +693,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 <script>
 /* [FUNCTIONS - Switch pages] */
     function switchTab(tabId) {
-        if (tabId === 'milkdrop' && window.preloadMilkdrop) window.preloadMilkdrop().catch(() => {});
+        if (tabId === 'milkdrop' && window.initWebamp) window.initWebamp();
         const panels = document.querySelectorAll('.tab-panel');
         const buttons = document.querySelectorAll('.nav-btn[data-tab]');
 
@@ -638,7 +702,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
         });
 
         buttons.forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === (tabId === 'legacy' ? 'milkdrop' : tabId));
         });
     }
 
@@ -1006,6 +1070,98 @@ const tracks = [
 </script>
 
 
+
+
+
+
+<script>
+/* [FUNCTIONS - Repeat playback] */
+[['btn-loop','winamp-audio'],['vz-loop','vz-audio']].forEach(([b,a])=>{
+  const btn=document.getElementById(b),el=document.getElementById(a);
+  btn.addEventListener('click',()=>{el.loop=!el.loop;btn.setAttribute('aria-pressed',el.loop);btn.textContent='🔁 Loop: '+(el.loop?'On':'Off')});
+});
+</script>
+
+<script>
+/* [FUNCTIONS - Minimize and restore windows] */
+document.querySelectorAll('.minimize-btn').forEach(button => {
+    const windowEl = button.closest('.retro-window');
+    const title = windowEl.querySelector('.titlebar-left span:last-child')?.textContent.trim() || 'window';
+    function updateLabel() {
+        const minimized = windowEl.classList.contains('is-minimized');
+        const label = (minimized ? 'Restore ' : 'Minimize ') + title;
+        button.setAttribute('aria-expanded', String(!minimized));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+    }
+    button.addEventListener('click', () => {
+        windowEl.classList.toggle('is-minimized');
+        updateLabel();
+    });
+    updateLabel();
+});
+</script>
+
+<script>
+/* [FUNCTIONS - Webamp player, equalizer and visualizer] */
+(function(){
+  const host=document.getElementById('webamp-host');
+  const stage=document.getElementById('webamp-stage');
+  function fitWebamp(){
+    const scale=host.clientWidth/690;
+    stage.style.width='690px';
+    stage.style.zoom='';
+    stage.style.transform='scale('+scale+')';
+    host.style.height=(370*scale)+'px';
+  }
+  new ResizeObserver(fitWebamp).observe(host);
+  fitWebamp();
+  let started=false;
+  const load=url=>new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=url;script.onload=resolve;script.onerror=()=>reject(new Error('Could not load '+url));
+    document.head.appendChild(script);
+  });
+  window.initWebamp=async function(){
+    if(started)return;
+    started=true;
+    const status=document.getElementById('webamp-status');
+    status.textContent='Loading Webamp…';
+    try{
+      await load('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      await load('https://cdn.jsdelivr.net/npm/webamp@2.3.1/built/webamp.bundle.min.js');
+      await load('https://cdn.jsdelivr.net/npm/butterchurn@2.6.7/lib/butterchurn.min.js');
+      await load('https://cdn.jsdelivr.net/npm/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js');
+      const tracksForWebamp=tracks.map(t=>{
+        const name=t.title.replace(/^\d+\.\s*/,''),split=name.indexOf(' - ');
+        return {url:new URL(t.src,document.baseURI).href,metaData:{
+          artist:split<0?'':name.slice(0,split),title:split<0?name:name.slice(split+3)
+        }};
+      });
+      const player=new Webamp({
+        initialTracks:tracksForWebamp,
+        windowLayout:{
+          main:{position:{left:0,top:0}},
+          equalizer:{position:{left:0,top:116}},
+          playlist:{position:{left:0,top:232}},
+          milkdrop:{position:{left:275,top:0},size:{extraWidth:5,extraHeight:8}}
+        },
+        __butterchurnOptions:{
+          butterchurnOpen:true,
+          importButterchurn:()=>Promise.resolve(window.butterchurn),
+          getPresets:()=>Promise.resolve(Object.entries(window.butterchurnPresets.getPresets()).map(([name,butterchurnPresetObject])=>({name,butterchurnPresetObject})))
+        }
+      });
+      await player.renderInto(document.getElementById('webamp-stage'));
+      status.textContent='';
+    }catch(error){
+      status.textContent='Webamp could not start. Check your connection and reload. '+error.message;
+      started=false;
+    }
+  };
+})();
+</script>
+
 <script>
 /* [FUNCTIONS - Equalizer presets, filters and controls] */
 (function(){
@@ -1070,7 +1226,6 @@ const tracks = [
   refresh();
 })();
 </script>
-
 <script>
 /* [FUNCTIONS - MilkDrop visualizer and controls] */
 (function(){
@@ -1133,33 +1288,18 @@ document.querySelectorAll('[data-tab-link]').forEach(b=>b.addEventListener('clic
 const clk=$('clock'),tick=()=>clk.textContent=new Date().toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
 })();
 </script>
-
 <script>
-/* [FUNCTIONS - Repeat playback] */
-[['btn-loop','winamp-audio'],['vz-loop','vz-audio']].forEach(([b,a])=>{
-  const btn=document.getElementById(b),el=document.getElementById(a);
-  btn.addEventListener('click',()=>{el.loop=!el.loop;btn.setAttribute('aria-pressed',el.loop);btn.textContent='🔁 Loop: '+(el.loop?'On':'Off')});
+document.querySelectorAll('[data-webamp-tab]').forEach(button=>{
+ button.addEventListener('click',()=>switchTab(button.dataset.webampTab));
 });
-</script>
-
-<script>
-/* [FUNCTIONS - Minimize and restore windows] */
-document.querySelectorAll('.minimize-btn').forEach(button => {
-    const windowEl = button.closest('.retro-window');
-    const title = windowEl.querySelector('.titlebar-left span:last-child')?.textContent.trim() || 'window';
-    function updateLabel() {
-        const minimized = windowEl.classList.contains('is-minimized');
-        const label = (minimized ? 'Restore ' : 'Minimize ') + title;
-        button.setAttribute('aria-expanded', String(!minimized));
-        button.setAttribute('aria-label', label);
-        button.title = label;
-    }
-    button.addEventListener('click', () => {
-        windowEl.classList.toggle('is-minimized');
-        updateLabel();
-    });
-    updateLabel();
-});
+const originalSwitchTab=switchTab;
+switchTab=function(id){
+ originalSwitchTab(id);
+ document.querySelectorAll('[data-webamp-tab]').forEach(b=>{
+  if(b.dataset.webampTab===id)b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');
+ });
+};
 </script>
 </body>
 </html>
