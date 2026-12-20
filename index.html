@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script>
+    // Resolve repository assets when this preview is opened from disk.
+    if (location.protocol === 'file:') {
+        const base = document.createElement('base');
+        base.href = 'https://raw.githubusercontent.com/sernatary/quicktest/main/';
+        document.head.appendChild(base);
+    }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>~*~ Zaryan's Corner of the Web ~*~ [Est. 2009]</title>
     <link rel="icon" type="image/x-icon" href="files/SETUP01.ICO">
@@ -97,7 +105,64 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
 .toast-notice{display:none;background:rgba(48,209,88,.2);border:1px solid var(--green);color:#fff;padding:5px 10px;font-size:12px;font-weight:600;margin-top:8px;text-align:center;border-radius:8px}
 .webring-box{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;margin-top:12px}
 .webring-box a{font-weight:600}
-@media(prefers-reduced-motion:reduce){.ticker-track,.blink-tag{animation:none}}
+
+
+/* Responsive glass surfaces and motion */
+:root{--glass:rgba(22,27,42,.68);--line:rgba(211,226,255,.16)}
+body{padding:48px clamp(10px,2.5vw,24px) 24px}
+.menubar,.retro-window,.header-banner{-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+.retro-window,.header-banner{border-color:var(--line);box-shadow:0 14px 38px rgba(4,8,22,.32),inset 0 1px 0 rgba(255,255,255,.08)}
+.header-banner{display:flex;align-items:center;gap:clamp(14px,3vw,24px);text-align:left;padding:clamp(16px,3vw,26px);background:linear-gradient(120deg,rgba(49,64,100,.76),rgba(31,29,54,.65) 65%,rgba(54,38,69,.7))}
+.brand-mark{flex:0 0 auto;width:clamp(54px,10vw,84px);line-height:0;animation:brand-in .65s ease-out both}
+.brand-mark svg{width:100%;height:auto;filter:drop-shadow(0 5px 12px rgba(8,15,45,.4))}
+.brand-copy{min-width:0}.brand-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.system-label{font:11px var(--mono);color:var(--cyan)}
+.menubar .logo svg{width:20px;height:20px}
+.site-logo-title{color:#f3f6ff;background:none;filter:none;line-height:1.16;font-size:clamp(20px,4vw,34px)}
+.site-subtitle{line-height:1.5}
+.titlebar{min-height:38px;height:auto;padding:7px 12px}
+.titlebar-left{margin-right:0;justify-content:flex-start}
+.titlebar-controls{order:0;margin-left:auto;flex-shrink:0;align-items:center}
+button.minimize-btn{border:0;padding:0;cursor:pointer;position:relative;touch-action:manipulation}
+button.minimize-btn::after{content:"";position:absolute;inset:-7px}
+button.minimize-btn:hover{filter:brightness(1.25)}
+button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
+.retro-window.is-minimized > :not(.titlebar){display:none!important}
+.retro-window.is-minimized .titlebar{border-bottom:0}
+.window-body{padding:clamp(12px,2vw,18px)}
+.layout-grid{gap:clamp(12px,2vw,18px)}
+.ticker-track{width:max-content;will-change:transform;animation:tick 28s linear infinite;transform:translate3d(0,0,0)}
+.ticker-track span{display:block;flex:0 0 auto}
+@keyframes tick{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.tab-panel.active .retro-window{animation:panel-in .35s ease-out both}
+@keyframes panel-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes brand-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.nav-btn,.retro-btn,.link-btn{transition:filter .18s,transform .18s,background .18s}
+.nav-btn:hover,.retro-btn:hover{transform:translateY(-1px)}
+@media(max-width:560px){.system-label{display:none}.header-banner{gap:12px}.site-subtitle{font-size:10px}.titlebar-left{white-space:normal}.menubar{gap:10px}}
+@supports not (backdrop-filter:blur(1px)){.retro-window,.header-banner,.menubar{background-color:#22283b}}
+
+
+
+/* Wordmark and animated woodland detail */
+.header-banner{position:relative;overflow:hidden;justify-content:space-between}
+.brand-copy{position:relative;z-index:1}
+.site-logo-title{font-weight:800;letter-spacing:-.045em;color:#e7f2ff;text-shadow:0 2px 16px rgba(112,157,255,.3);animation:wordmark-in .7s ease-out both}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ .site-logo-title{background:linear-gradient(110deg,#f7fbff 10%,#b6e7ff 38%,#c7b5ff 68%,#f7fbff 95%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:wordmark-in .7s ease-out both,wordmark-shine 8s ease-in-out infinite}
+}
+.banner-trees{width:clamp(66px,15vw,135px);flex:0 0 auto;line-height:0;opacity:.9}
+.banner-trees svg{width:100%;height:auto;overflow:visible}
+.pine{transform-box:fill-box;transform-origin:50% 100%;animation:pine-sway 4s ease-in-out infinite alternate}
+.pine-back{animation-delay:-1.4s}.pine-small{animation-delay:-2.1s}
+@keyframes pine-sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes wordmark-in{from{opacity:0;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes wordmark-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(max-width:480px){.banner-trees{width:52px}.site-logo-title{font-size:clamp(19px,5vw,25px)}}
+
+
+.banner-trees img{display:block;width:100%;height:auto;object-fit:contain;border-radius:0}
+.menubar .logo svg{width:17px;height:17px;fill:#fff}
 </style>
 </head>
 <body>
@@ -105,23 +170,14 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
 
 <div class="page-wrapper">
 
-    <header class="header-banner" style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-        <div style="flex-shrink: 0; text-align: center;">
-            <a href="https://www.3dgifmaker.com/g/SGq9Ziw7Kzw"><img src="https://www.3dgifmaker.com/i/SGq9Ziw7Kzw.gif" title="made at 3dgifmaker.com"/></a>
-            <div style="font-size: 9px;"><a href="https://www.3dgifmaker.com/" style="color: #66ffcc; text-decoration: none;"></a></div>
+    <header class="header-banner">
+        
+        <div class="brand-copy">
+            <div class="brand-meta"><span class="blink-tag">EST. 2009</span><span class="system-label">SYSTEM: Linux Mint XFCE / Windows 11</span></div>
+            <h1 class="site-logo-title">Zaryan's Corner of the Web</h1>
+            <p class="site-subtitle">SWAG · UG MUSIC · Haunted Mound · RUG PULLS</p>
         </div>
-        <div style="flex: 1;">
-            <div style="margin-bottom: 4px;">
-                <span class="blink-tag">EST. 2009</span>
-                <span style="color: #66ffcc; font-family: 'Courier New', monospace; font-size: 11px;">[ SYSTEM: Linux MINT XFCE / Windows 11 ]</span>
-            </div>
-            <h1 class="site-logo-title">~*~ Zaryan's Corner of the Web ~*~</h1>
-            <p class="site-subtitle">&gt;&gt; SWAG • UG MUSIC • Haunted Mound • RUG PULLS &lt;&lt;</p>
-        </div>
-        <div style="flex-shrink: 0; text-align: center;">
-            <a href="https://www.3dgifmaker.com/g/SGq9Ziw7Kzw"><img src="https://www.3dgifmaker.com/i/SGq9Ziw7Kzw.gif" title="made at 3dgifmaker.com"/></a>
-            <div style="font-size: 9px;"><a href="https://www.3dgifmaker.com/" style="color: #66ffcc; text-decoration: none;"></a></div>
-        </div>
+    <div class="banner-trees"><img src="https://www.3dgifmaker.com/i/SGq9Ziw7Kzw.gif" alt="Spinning tree"></div>
     </header>
 
     <div class="marquee-bar">
@@ -138,7 +194,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                         <span>📁</span>
                         <span>Navigation.exe</span>
                     </div>
-                    <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                    <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                 </div>
                 <div class="window-body">
                     <nav class="nav-list" aria-label="Main Navigation">
@@ -168,7 +224,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                         <span>📟</span>
                         <span>Webmaster Status</span>
                     </div>
-                    <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                    <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                 </div>
                 <div class="window-body">
                     <div class="inset-box">
@@ -203,9 +259,9 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                     <div class="titlebar">
                         <div class="titlebar-left">
                             <span>🖥️</span>
-                            <span>C:\CD_WEB\INDEX.HTML — Welcome!</span>
+                            <span>C:\CD_Web\index.html — Welcome!</span>
                         </div>
-                        <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                        <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                     </div>
                     <div class="window-body">
                         <div class="inset-box" style="margin-bottom: 10px; background: linear-gradient(180deg, #ffffff 0%, #eef3ff 100%);">
@@ -304,7 +360,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                             <span>💾</span>
                             <span>ABOUT_ME.TXT — Webmaster Profile</span>
                         </div>
-                        <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                        <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                     </div>
                     <div class="window-body">
                         <div class="inset-box" style="margin-bottom: 10px;">
@@ -335,7 +391,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                             <span>🌐</span>
                             <span>BOOKMARKS.HTM — Cool Corners of the Web</span>
                         </div>
-                        <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                        <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
                     </div>
                     <div class="window-body">
                         <div class="inset-box">
@@ -369,7 +425,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
 
                     <section id="tab-milkdrop" class="tab-panel">
                 <div class="retro-window">
-                    <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>WINAMP + MILKDROP — Sematary Visual Deck</span></div><div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div></div>
+                    <div class="titlebar"><div class="titlebar-left"><span>🌀</span><span>WINAMP + MILKDROP — Sematary Visual Deck</span></div><div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div></div>
                     <div class="window-body">
                         <div class="vz-stage" id="vz-stage" title="Double-click for fullscreen">
                             <canvas id="vz-canvas"></canvas>
@@ -416,7 +472,7 @@ hr.retro-hr{border:0;height:1px;background:var(--line);margin:14px 0}
                     <span>🎖️</span>
                     <span>88x31_BUTTON_WALL.HTML — Badges &amp; Affiliates</span>
                 </div>
-                <div class="titlebar-controls"><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span><span class="win-ctrl-btn"></span></div>
+                <div class="titlebar-controls"><span class="win-ctrl-btn" aria-hidden="true"></span><button type="button" class="win-ctrl-btn minimize-btn" aria-label="Minimize window" aria-expanded="true" title="Minimize window"></button><span class="win-ctrl-btn" aria-hidden="true"></span></div>
             </div>
             <div class="window-body">
                 <div class="footer-buttons" id="button-wall">
@@ -934,6 +990,25 @@ const clk=$('clock'),tick=()=>clk.textContent=new Date().toLocaleString([],{week
 [['btn-loop','winamp-audio'],['vz-loop','vz-audio']].forEach(([b,a])=>{
   const btn=document.getElementById(b),el=document.getElementById(a);
   btn.addEventListener('click',()=>{el.loop=!el.loop;btn.setAttribute('aria-pressed',el.loop);btn.textContent='🔁 Loop: '+(el.loop?'On':'Off')});
+});
+</script>
+
+<script>
+document.querySelectorAll('.minimize-btn').forEach(button => {
+    const windowEl = button.closest('.retro-window');
+    const title = windowEl.querySelector('.titlebar-left span:last-child')?.textContent.trim() || 'window';
+    function updateLabel() {
+        const minimized = windowEl.classList.contains('is-minimized');
+        const label = (minimized ? 'Restore ' : 'Minimize ') + title;
+        button.setAttribute('aria-expanded', String(!minimized));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+    }
+    button.addEventListener('click', () => {
+        windowEl.classList.toggle('is-minimized');
+        updateLabel();
+    });
+    updateLabel();
 });
 </script>
 </body>
