@@ -176,7 +176,8 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 .menubar .logo svg{width:17px;height:17px;fill:#fff}
 
 /* [EQUALIZER - Matching glass panel and frequency sliders] */
-.eq-layout{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:14px;align-items:start}
+.eq-layout{display:block;position:relative}
+.audio-eq{position:absolute;left:calc(100% + 12px);top:0;width:176px}
 .deck-main{min-width:0}
 .audio-eq{min-width:0;background:rgba(8,12,22,.45);border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:9px}
 .eq-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
@@ -190,7 +191,7 @@ button.minimize-btn:focus-visible{outline:2px solid white;outline-offset:3px}
 .eq-band output{font-size:9px;color:var(--cyan);white-space:nowrap}
 .eq-readout{min-height:16px}
 .audio-eq.is-bypassed .eq-bands{opacity:.55}
-@media(max-width:900px){.eq-layout{grid-template-columns:minmax(0,1fr) 160px}}
+
 @media(max-width:720px){.eq-layout{grid-template-columns:minmax(0,1fr)}.eq-bands{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:420px){.eq-bands{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
