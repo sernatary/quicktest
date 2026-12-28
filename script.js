@@ -878,6 +878,10 @@ switchTab = function (id) {
       });
     return urls.filter((s) => !isHiddenSkin(s.name));
   };
+  // The skin the homepage player starts with. Has to be one of the names above.
+  window.getHomeSkin = function () {
+    return window.getBundledSkins().find((s) => s.name === 'PIONEER2001');
+  };
   function isHiddenSkin(name) {
     return /^(Hitler(?: Skin)?|nazi1)$/i.test(name);
   }
@@ -919,6 +923,7 @@ switchTab = function (id) {
       if (!window.Webamp)
         await load('https://cdn.jsdelivr.net/npm/webamp@2.3.1/built/webamp.bundle.min.js');
       const player = new Webamp({
+        initialSkin: window.getHomeSkin(),
         availableSkins: window.getBundledSkins(),
         initialTracks: tracks.map((t) => {
           const name = t.title.replace(/^\d+\.\s*/, ''),
@@ -1081,6 +1086,7 @@ switchTab = function (id) {
   // Wallpapers stored as files. To add one, put it here and add a button in index.html.
   wallpapers.forest = new URL('files/wallpapers/dark-forest.jpg', document.baseURI).href;
   wallpapers.fuji = new URL('files/wallpapers/mount-fuji.jpg', document.baseURI).href;
+  wallpapers.ubuntu = new URL('files/wallpapers/ubuntu.jpg', document.baseURI).href;
   wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
   wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
   let blobUrl = null;
@@ -1149,11 +1155,14 @@ switchTab = function (id) {
 
   // Remember the choice. Presets are saved by name in localStorage. Pictures from the
   // visitor's device are too big for that (or a cookie), so they go in IndexedDB.
-  const STORAGE_KEY = 'wallpaper';
-  function remember(name) {
+  // The Linux design keeps its own choice, so it starts out with its own wallpaper.
+  const defaults = { mac: 'aurora', og: 'liminal', linux: 'ubuntu' };
+  const storageKey = () => (window.currentDesign() === 'linux' ? 'wallpaper-linux' : 'wallpaper');
+  const pictureKey = () => (window.currentDesign() === 'linux' ? 'linux' : 'current');
+  function remember(name, key = storageKey()) {
     try {
-      if (name) localStorage.setItem(STORAGE_KEY, name);
-      else localStorage.removeItem(STORAGE_KEY);
+      if (name) localStorage.setItem(key, name);
+      else localStorage.removeItem(key);
     } catch {
       // Storage can be blocked; the wallpaper still works for this visit.
     }
@@ -1187,8 +1196,7 @@ switchTab = function (id) {
   document.querySelectorAll('[data-wallpaper]').forEach((preset) => {
     preset.onclick = () => {
       const name = preset.dataset.wallpaper;
-      const og = document.documentElement.classList.contains('og-design');
-      if (name === (og ? 'liminal' : 'aurora')) {
+      if (name === defaults[window.currentDesign()]) {
         document.documentElement.style.removeProperty('--page-bg-image');
         dispatchEvent(new Event('defaultwallpaper'));
         useDefault();
@@ -1206,23 +1214,28 @@ switchTab = function (id) {
     if (!file) return;
     applyPicture(file);
     closePanel();
+    const key = storageKey();
     try {
-      await pictureStore('readwrite', (store) => store.put(file, 'current'));
-      remember('picture');
+      const picture = pictureKey();
+      await pictureStore('readwrite', (store) => store.put(file, picture));
+      remember('picture', key);
     } catch {
       // No room or no permission to save it. It still shows for this visit.
-      remember(null);
+      remember(null, key);
     }
   };
 
   // Bring back the last choice.
-  (async () => {
-    let saved = null;
+  async function restore() {
+    const key = storageKey();
+    useDefault();
     try {
-      saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(key);
       if (saved === 'picture') {
-        const file = await pictureStore('readonly', (store) => store.get('current'));
-        if (file && !applied) applyPicture(file);
+        const picture = pictureKey();
+        const file = await pictureStore('readonly', (store) => store.get(picture));
+        // Skip it if a wallpaper or the other design was picked while this loaded.
+        if (file && !applied && key === storageKey()) applyPicture(file);
       } else if (Object.hasOwn(wallpapers, saved)) {
         apply(wallpapers[saved]);
       }
@@ -1230,8 +1243,19 @@ switchTab = function (id) {
       // Nothing saved, or it can't be read.
     }
     // The page head may have hidden the default wallpaper while this loaded.
-    if (!applied) document.documentElement.style.removeProperty('--page-bg-image');
-  })();
+    if (!applied) {
+      document.documentElement.style.removeProperty('--page-bg-image');
+      dispatchEvent(new Event('defaultwallpaper'));
+    }
+  }
+  let shownKey = storageKey();
+  addEventListener('designchange', () => {
+    closePanel();
+    if (storageKey() === shownKey) return;
+    shownKey = storageKey();
+    restore();
+  });
+  restore();
 })();
 
 /* [MENU BAR - Clock, with optional seconds from the Edit menu] */
@@ -1247,9 +1271,10 @@ switchTab = function (id) {
   }
   function tick() {
     const wide = innerWidth > 560;
-    const showDate = wide && document.documentElement.classList.contains('og-design');
+    const design = window.currentDesign();
+    const showDate = wide && design !== 'mac';
     const text = new Date().toLocaleString('en-US', {
-      weekday: wide ? 'short' : undefined,
+      weekday: wide && design !== 'linux' ? 'short' : undefined,
       month: showDate ? 'short' : undefined,
       day: showDate ? 'numeric' : undefined,
       hour: 'numeric',
@@ -1388,7 +1413,8 @@ switchTab = function (id) {
     showPlayer();
     setStatus('');
     window.openedSkinUrl = null;
-    players().forEach((player) => player.store.dispatch({ type: 'LOAD_DEFAULT_SKIN' }));
+    window.homePlayer?.setSkinFromUrl(window.getHomeSkin().url);
+    window.ogPlayer?.store.dispatch({ type: 'LOAD_DEFAULT_SKIN' });
   });
 })();
 
@@ -1621,63 +1647,78 @@ switchTab = function (id) {
   cleanButton.addEventListener('click', cleanUp);
 })();
 
-/* [VIEW MENU - Switch between the Mac OS X look and the OG design] */
+/* [VIEW MENU - Switch between the Mac OS X look, the OG design and the Linux design] */
 (function () {
   const STORAGE_KEY = 'design';
   const root = document.documentElement;
   const macStyles = document.getElementById('mac-styles');
-  const button = document.getElementById('og-design');
+  // Each design's stylesheet, menu button and starting wallpaper. Mac OS X is what you get
+  // with neither button on. The OG design replaces style.css; the Linux design sits on top of it.
+  const designs = {
+    mac: { wallpaper: 'files/wallpapers/aurora.jpg' },
+    og: { wallpaper: 'files/liminal_bg.jpg', button: document.getElementById('og-design') },
+    linux: {
+      wallpaper: 'files/wallpapers/ubuntu.jpg',
+      button: document.getElementById('linux-design'),
+    },
+  };
+  const others = Object.keys(designs).filter((name) => name !== 'mac');
+  const stylesFor = (name) => document.getElementById(name + '-styles');
   let switching = false;
 
   // Pages opened from disk need the wallpaper's full address.
   function showDefaultWallpaper() {
     if (location.protocol !== 'file:') return;
-    const og = root.classList.contains('og-design');
-    const file = og ? 'files/liminal_bg.jpg' : 'files/wallpapers/aurora.jpg';
+    const file = designs[window.currentDesign()].wallpaper;
     root.style.setProperty('--page-bg-image', `url("${new URL(file, document.baseURI).href}")`);
   }
-  function show(og) {
+  function show(design) {
     // Turning a stylesheet off with "media" keeps it loaded, so switching back is instant.
-    const ogStyles = document.getElementById('og-styles');
-    if (ogStyles) ogStyles.media = og ? 'all' : 'not all';
-    macStyles.media = og ? 'not all' : 'all';
-    root.classList.toggle('og-design', og);
-    button.setAttribute('aria-pressed', String(og));
+    macStyles.media = design === 'og' ? 'not all' : 'all';
+    others.forEach((name) => {
+      const styles = stylesFor(name);
+      if (styles) styles.media = name === design ? 'all' : 'not all';
+      root.classList.toggle(name + '-design', name === design);
+      designs[name].button.setAttribute('aria-pressed', String(name === design));
+    });
     showDefaultWallpaper();
     dispatchEvent(new Event('designchange'));
     dispatchEvent(new Event('resize'));
   }
-  function save(og) {
+  function save(design) {
     try {
-      localStorage.setItem(STORAGE_KEY, og ? 'og' : 'mac');
+      localStorage.setItem(STORAGE_KEY, design);
     } catch {
       // Still works for this visit.
     }
   }
 
-  button.addEventListener('click', () => {
-    if (switching) return;
-    const og = !root.classList.contains('og-design');
-    if (!og || document.getElementById('og-styles')) {
-      show(og);
-      save(og);
-      return;
-    }
-    // First time: wait for the old stylesheet, so the page never shows without one.
-    switching = true;
-    const link = window.addOgStyles('not all');
-    link.onload = () => {
-      switching = false;
-      show(true);
-      save(true);
-    };
-    link.onerror = () => {
-      switching = false;
-      link.remove();
-    };
+  others.forEach((name) => {
+    designs[name].button.addEventListener('click', () => {
+      if (switching) return;
+      // Clicking the design that's already on goes back to Mac OS X.
+      const design = window.currentDesign() === name ? 'mac' : name;
+      if (design === 'mac' || stylesFor(design)) {
+        show(design);
+        save(design);
+        return;
+      }
+      // First time: wait for the stylesheet, so the page never shows half finished.
+      switching = true;
+      const link = window.addDesignStyles(design, 'not all');
+      link.onload = () => {
+        switching = false;
+        show(design);
+        save(design);
+      };
+      link.onerror = () => {
+        switching = false;
+        link.remove();
+      };
+    });
   });
   addEventListener('defaultwallpaper', showDefaultWallpaper);
-  show(root.classList.contains('og-design'));
+  show(window.currentDesign());
 })();
 
 /* [WINDOW MENU - Snake, played with the site's 88x31 buttons] */

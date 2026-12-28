@@ -242,7 +242,8 @@ body.has-custom-image::before {
   color: #fff;
 }
 #show-seconds[aria-pressed='true']::before,
-#og-design[aria-pressed='true']::before {
+#og-design[aria-pressed='true']::before,
+#linux-design[aria-pressed='true']::before {
   content: '✓';
   position: absolute;
   left: 7px;

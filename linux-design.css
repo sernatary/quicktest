@@ -1,0 +1,501 @@
+/* [LINUX DESIGN - Ubuntu desktop look for View > Linux Design] */
+/* This loads on top of style.css, so it only holds what looks different. */
+@font-face {
+  font-family: 'Ubuntu Web';
+  font-weight: 400;
+  font-display: swap;
+  src: url('files/linux/ubuntu-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu Web';
+  font-weight: 500;
+  font-display: swap;
+  src: url('files/linux/ubuntu-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu Web';
+  font-weight: 700;
+  font-display: swap;
+  src: url('files/linux/ubuntu-latin-700-normal.woff2') format('woff2');
+}
+:root {
+  --font:
+    Ubuntu, 'Ubuntu Web', Cantarell, 'Noto Sans', 'Open Sans', 'Segoe UI', 'DejaVu Sans', sans-serif;
+  --mono: 'Ubuntu Mono', 'DejaVu Sans Mono', Consolas, monospace;
+  --panel: #131313;
+  --window: #2c2c2c;
+  --box: #1e1e1e;
+  --line: #454545;
+  --text: #e4e4e4;
+  --dim: #a9a9a9;
+  --orange: #e95420;
+  --blue: var(--orange);
+  --cyan: #ff8a5c;
+  --selection: #c7451a;
+  --aqua: #c7451a;
+  --button: linear-gradient(#424242, #393939);
+  --dock: 68px;
+  color-scheme: dark;
+}
+body {
+  padding-left: calc(var(--dock) + 14px);
+  background-color: #2c001e;
+}
+body::before {
+  background: var(--page-bg-image, url('files/wallpapers/ubuntu.jpg')) center/cover no-repeat
+    #2c001e;
+}
+::selection {
+  background: var(--selection);
+  color: #fff;
+}
+
+/* [TOP PANEL] */
+.menubar,
+.menu-panel,
+#credits-window {
+  color: var(--text);
+}
+.menubar {
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.menubar > button {
+  border-radius: 4px;
+  height: 22px;
+  margin: 0;
+  line-height: 22px;
+}
+.menubar > button:hover {
+  background: #353535;
+}
+.menubar > button[aria-expanded='true'] {
+  background: var(--selection);
+}
+.menubar-status svg:not(#battery) [stroke] {
+  stroke: #e4e4e4;
+}
+.menubar-status svg:not(#battery) [fill='#1c1c1c'] {
+  fill: #e4e4e4;
+}
+#battery rect[stroke] {
+  stroke: #c9c9c9;
+}
+#battery path[fill='#555'] {
+  fill: #c9c9c9;
+}
+.battery-level {
+  fill: #e4e4e4;
+}
+.battery-bolt {
+  fill: #fff;
+  stroke: #1f1f1f;
+}
+/* The clock sits in the middle of the panel when there's room. */
+@media (min-width: 1000px) {
+  #clock {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 500;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 640px) {
+  .menubar {
+    gap: 9px;
+    padding-inline: 10px;
+  }
+}
+
+/* [MENUS AND CREDITS] */
+.menu-panel,
+#credits-window {
+  background: var(--window);
+  border-radius: 0 0 8px 8px;
+  box-shadow:
+    0 0 0 1px #101010,
+    0 8px 22px rgba(0, 0, 0, 0.6);
+}
+.background-upload,
+.background-preset {
+  color: var(--text);
+  line-height: 24px;
+}
+.background-upload:hover,
+.background-preset:hover,
+.background-preset:focus-visible,
+.credits-body .credit-profile:hover {
+  background: var(--selection);
+}
+.background-preset:disabled,
+.background-divider {
+  color: #7f7f7f;
+}
+.background-divider {
+  border-color: var(--line);
+}
+.credits-body p {
+  color: var(--dim);
+}
+.credits-body a {
+  color: var(--cyan);
+}
+.credit-profile {
+  background: var(--box);
+  border-color: var(--line);
+}
+.credits-body .credit-profile {
+  color: var(--text);
+}
+
+/* [DOCK - The Navigation window's buttons, as a taskbar on the left] */
+.retro-window:has(.nav-list),
+.retro-window:has(.nav-list) .window-body {
+  display: contents !important;
+}
+.retro-window:has(.nav-list) .titlebar,
+.retro-window:has(.nav-list)::after {
+  display: none;
+}
+.nav-list {
+  position: fixed;
+  z-index: 44;
+  inset: 28px auto 0 0;
+  gap: 4px;
+  width: var(--dock);
+  padding: 6px 0;
+  align-items: center;
+  background: rgba(16, 16, 16, 0.8);
+}
+.nav-btn,
+.menubar .logo {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--icon) center/48px 48px no-repeat;
+}
+.nav-btn {
+  position: relative;
+  font-size: 0;
+}
+/* The app grid, at the bottom like Ubuntu's. It's the menu bar's logo button, moved here. */
+.menubar .logo {
+  position: fixed;
+  bottom: 6px;
+  left: 6px;
+  cursor: default;
+}
+.menubar .logo svg {
+  display: none;
+}
+.nav-btn[data-tab='home'] {
+  --icon: url('files/linux/home.svg');
+}
+.nav-btn[data-tab='about'] {
+  --icon: url('files/linux/about.svg');
+}
+.nav-btn[data-tab='links'] {
+  --icon: url('files/linux/links.svg');
+}
+.nav-btn[data-tab='milkdrop'] {
+  --icon: url('files/linux/milkdrop.svg');
+}
+.menubar .logo {
+  --icon: url('files/linux/apps.svg');
+}
+.nav-btn:hover,
+.nav-btn.active,
+.menubar .logo:hover,
+.menubar .logo[aria-pressed='true'] {
+  background: var(--icon) center/48px 48px no-repeat rgba(255, 255, 255, 0.13);
+}
+.nav-btn.active:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+/* Ubuntu's orange dot marks the page you're on */
+.nav-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.nav-btn::after,
+.menubar .logo::after {
+  content: attr(data-label);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 12px;
+  background: #1c1c1c;
+  border: 1px solid #3a3a3a;
+  border-radius: 99px;
+  font: 12.5px/18px var(--font);
+  color: #fff;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.menubar .logo::after {
+  content: 'Show Apps';
+}
+.nav-btn:hover::after,
+.nav-btn:focus-visible::after,
+.menubar .logo:hover::after,
+.menubar .logo:focus-visible::after {
+  opacity: 1;
+}
+/* Phones are too narrow for a side dock, so it goes along the bottom. */
+@media (max-width: 720px) {
+  body {
+    padding-left: 14px;
+    padding-bottom: 86px;
+  }
+  .nav-list {
+    inset: auto 0 0;
+    flex-direction: row;
+    justify-content: center;
+    width: auto;
+  }
+  /* Leaves room for the app grid */
+  .nav-list::after {
+    content: '';
+    flex-shrink: 0;
+    width: 56px;
+  }
+  .menubar .logo {
+    inset: auto auto 6px calc(50% + 92px);
+  }
+  .nav-btn.active::before {
+    inset: auto auto -5px 50%;
+    margin: 0 0 0 -2.5px;
+  }
+  .nav-btn::after,
+  .menubar .logo::after {
+    display: none;
+  }
+}
+
+/* [WINDOWS] */
+.retro-window {
+  background: var(--window);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px #0e0e0e,
+    0 12px 32px rgba(0, 0, 0, 0.6);
+}
+.retro-window::after {
+  display: none;
+}
+.titlebar {
+  height: 32px;
+  padding: 0 9px 0 12px;
+  background: #303030;
+  border-bottom: 1px solid #161616;
+  border-radius: 12px 12px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  color: #dadada;
+  text-shadow: none;
+}
+.retro-window.is-minimized .titlebar {
+  border-radius: 12px;
+}
+.titlebar-left,
+#credits-window .titlebar-left {
+  margin: 0 0 0 58px;
+}
+.sidebar-col .titlebar-left {
+  margin: 0;
+  text-align: left;
+}
+/* Minimize, maximize, close: on the right, in that order */
+.titlebar-controls {
+  order: 1;
+  gap: 5px;
+}
+.win-ctrl-btn,
+.credits-close {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  box-shadow: none;
+}
+.win-ctrl-btn:nth-child(1) {
+  order: 1;
+}
+.win-ctrl-btn:nth-child(1),
+.credits-close {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m6 6 6 6m0-6-6 6' stroke='%23fff' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E")
+    var(--orange);
+}
+.credits-close {
+  order: 1;
+}
+.win-ctrl-btn:nth-child(2) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5.500 11.500h7' stroke='%23ddd' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E")
+    #3d3d3d;
+}
+.win-ctrl-btn:nth-child(3) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect x='5.750' y='5.750' width='6.500' height='6.500' rx='1' fill='none' stroke='%23ddd' stroke-width='1.500'/%3E%3C/svg%3E")
+    #3d3d3d;
+}
+button.win-ctrl-btn:hover,
+.credits-close:hover {
+  filter: brightness(1.25);
+}
+
+/* [SITE HEADER] */
+.header-banner {
+  background: rgba(40, 10, 30, 0.55);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px #0e0e0e,
+    0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.site-logo-title {
+  color: #fff;
+  text-shadow: none;
+}
+.site-subtitle,
+.system-label {
+  color: #cfcfcf;
+  text-shadow: none;
+}
+.blink-tag {
+  background: var(--orange);
+  border-color: transparent;
+}
+.banner-trees img {
+  filter: none;
+}
+
+/* [CONTENT] */
+.inset-box,
+.changelog-scroll,
+.footer-buttons,
+.winamp-playlist {
+  background: var(--box) !important;
+  border-color: var(--line);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.inset-box h2[style],
+.inset-box strong {
+  color: #fff !important;
+}
+[style*='#008000'] {
+  color: #4fc26b !important;
+}
+.status-table td {
+  border-color: #383838;
+}
+.webring-box {
+  background: #33172a;
+  border-color: #6b3a5b;
+}
+.changelog-entry:nth-child(even),
+.winamp-pl-item:nth-child(even) {
+  background: #272727;
+}
+.changelog-date {
+  background: #77216f;
+}
+
+/* About Me's specs, as Ubuntu's terminal */
+.inset-terminal {
+  background: #300a24;
+  border-color: #1d0616;
+  border-radius: 6px;
+  color: #fff;
+}
+
+/* [BUTTONS, LISTS AND SLIDERS] */
+.retro-btn,
+.link-btn {
+  border-color: #161616;
+  border-radius: 6px;
+  color: var(--text);
+}
+.retro-btn:hover,
+.link-btn:hover {
+  filter: brightness(1.18);
+}
+.retro-btn.primary,
+.retro-btn[aria-pressed='true'],
+.retro-btn:active,
+.link-btn:active {
+  border-color: #8f2f0f;
+  color: #fff;
+}
+.webamp-subnav .retro-btn {
+  border-color: #161616;
+  border-radius: 6px 0 0 6px;
+}
+.webamp-subnav .retro-btn + .retro-btn {
+  border-radius: 0 6px 6px 0;
+}
+.webamp-subnav .retro-btn[aria-current='page'] {
+  background: var(--selection);
+  box-shadow: none;
+}
+.vz-row select {
+  border-color: #161616;
+  color: var(--text);
+}
+.vz-row select option {
+  background: var(--window);
+}
+.winamp-pl-item {
+  color: var(--text);
+}
+.winamp-pl-item:hover {
+  background: #383838;
+  color: #fff;
+}
+.winamp-pl-item.active {
+  background: var(--selection);
+}
+input[type='range'] {
+  background: #4a4a4a;
+  box-shadow: none;
+}
+input[type='range']::-webkit-slider-thumb {
+  background: #e4e4e4;
+  box-shadow: 0 0 0 1px #161616;
+}
+input[type='range']::-moz-range-thumb {
+  background: #e4e4e4;
+  box-shadow: 0 0 0 1px #161616;
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track:horizontal {
+  background: #242424;
+  box-shadow: none;
+}
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:horizontal {
+  background: #6a6a6a;
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--orange);
+}

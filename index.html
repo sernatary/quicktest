@@ -4,29 +4,37 @@
     <meta charset="UTF-8" />
     <!-- Keep these above the last script here: it changes how later relative paths resolve.
          After editing a CSS or JS file, raise its ?v= number so visitors get the new one. -->
-    <link rel="stylesheet" href="style.css?v=2" id="mac-styles" />
-    <script src="script.js?v=2" defer></script>
+    <link rel="stylesheet" href="style.css?v=3" id="mac-styles" />
+    <script src="script.js?v=3" defer></script>
     <script>
-      // Adds the old look's stylesheet. Only loaded for visitors who pick View > OG Design.
-      const ogStylesUrl = new URL('og-design.css?v=2', document.baseURI).href;
-      window.addOgStyles = (media) => {
+      // The other looks' stylesheets. Only loaded for visitors who pick one in the View menu.
+      const designStyles = {
+        og: new URL('og-design.css?v=3', document.baseURI).href,
+        linux: new URL('linux-design.css?v=3', document.baseURI).href,
+      };
+      window.addDesignStyles = (design, media) => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.id = 'og-styles';
+        link.id = design + '-styles';
         link.media = media;
-        link.href = ogStylesUrl;
+        link.href = designStyles[design];
         link.setAttribute('blocking', 'render');
         document.getElementById('mac-styles').after(link);
         return link;
       };
+      window.currentDesign = () =>
+        Object.keys(designStyles).find((design) =>
+          document.documentElement.classList.contains(design + '-design'),
+        ) || 'mac';
       try {
-        if (localStorage.getItem('design') === 'og') {
-          document.documentElement.classList.add('og-design');
-          document.getElementById('mac-styles').media = 'not all';
-          window.addOgStyles('all');
+        const design = localStorage.getItem('design');
+        if (Object.hasOwn(designStyles, design)) {
+          document.documentElement.classList.add(design + '-design');
+          if (design === 'og') document.getElementById('mac-styles').media = 'not all';
+          window.addDesignStyles(design, 'all');
         }
         // Don't flash the default wallpaper while script.js loads the visitor's own choice.
-        if (localStorage.getItem('wallpaper')) {
+        if (localStorage.getItem(design === 'linux' ? 'wallpaper-linux' : 'wallpaper')) {
           document.documentElement.style.setProperty('--page-bg-image', 'none');
         }
       } catch {
@@ -153,19 +161,19 @@
             <div class="window-body">
               <!-- [NAVIGATION - Menu button labels] -->
               <nav class="nav-list" aria-label="Main Navigation">
-                <button type="button" class="nav-btn active" data-tab="home">
+                <button type="button" class="nav-btn active" data-tab="home" data-label="Home">
                   <span>🏠 Home</span>
                   <span>----&gt;</span>
                 </button>
-                <button type="button" class="nav-btn" data-tab="about">
+                <button type="button" class="nav-btn" data-tab="about" data-label="About Me">
                   <span>💾 About Me</span>
                   <span>----&gt;</span>
                 </button>
-                <button type="button" class="nav-btn" data-tab="links">
+                <button type="button" class="nav-btn" data-tab="links" data-label="Cool Links">
                   <span>🌐 Cool Links</span>
                   <span>----&gt;</span>
                 </button>
-                <button type="button" class="nav-btn" data-tab="milkdrop">
+                <button type="button" class="nav-btn" data-tab="milkdrop" data-label="MilkDrop Deck">
                   <span>🌀 MilkDrop Deck</span>
                   <span>----&gt;</span>
                 </button>
@@ -268,6 +276,12 @@
                   📌 Site Updates &amp; Changelog:
                 </div>
                 <div class="changelog-scroll">
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/28/2026</span>
+                    <strong> Linux Design:</strong> Turn the site into an Ubuntu desktop from the View
+                    menu, with a taskbar on the left. The homepage Winamp also starts with the
+                    Pioneer 2001 skin now.
+                  </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
                     <strong> Snake &amp; OG Design:</strong> Play Snake with the 88x31 buttons from the
@@ -999,9 +1013,13 @@
       <button type="button" class="background-preset" data-wallpaper="fuji"
         >Mount Fuji</button
       >
+      <button type="button" class="background-preset" data-wallpaper="ubuntu">Ubuntu</button>
       <div class="background-divider">Design</div>
       <button type="button" class="background-preset" id="og-design" aria-pressed="false"
         >OG Design</button
+      >
+      <button type="button" class="background-preset" id="linux-design" aria-pressed="false"
+        >Linux Design</button
       >
     </div>
   </body>
