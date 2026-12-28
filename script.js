@@ -794,15 +794,6 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
   document
     .querySelectorAll('[data-tab-link]')
     .forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tabLink)));
-  const clk = $('clock'),
-    tick = () =>
-      (clk.textContent = new Date().toLocaleString('en-US', {
-        weekday: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-      }));
-  tick();
-  setInterval(tick, 15000);
 })();
 
 /* [WEBAMP - Highlight the active Webamp version button] */
@@ -1083,6 +1074,8 @@ switchTab = function (id) {
   // Wallpapers stored as files. To add one, put it here and add a button in index.html.
   wallpapers.forest = new URL('files/wallpapers/dark-forest.jpg', document.baseURI).href;
   wallpapers.fuji = new URL('files/wallpapers/mount-fuji.jpg', document.baseURI).href;
+  wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
+  wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
   let blobUrl = null;
   button.addEventListener('click', () => {
     const open = panel.classList.toggle('closed') === false;
@@ -1105,6 +1098,43 @@ switchTab = function (id) {
     blobUrl = URL.createObjectURL(f);
     apply(blobUrl);
   };
+})();
+
+/* [MENU BAR - Clock, with optional seconds from the Edit menu] */
+(function () {
+  const STORAGE_KEY = 'show-seconds';
+  const clock = document.getElementById('clock');
+  const button = document.getElementById('show-seconds');
+  let showSeconds = false;
+  try {
+    showSeconds = localStorage.getItem(STORAGE_KEY) === 'true';
+  } catch {
+    // Storage can be blocked; the clock just starts without seconds.
+  }
+  function tick() {
+    const text = new Date().toLocaleString('en-US', {
+      weekday: innerWidth > 560 ? 'short' : undefined,
+      hour: 'numeric',
+      minute: '2-digit',
+      second: showSeconds ? '2-digit' : undefined,
+    });
+    if (clock.textContent !== text) clock.textContent = text;
+  }
+  function update() {
+    button.setAttribute('aria-pressed', String(showSeconds));
+    tick();
+  }
+  button.addEventListener('click', () => {
+    showSeconds = !showSeconds;
+    try {
+      localStorage.setItem(STORAGE_KEY, String(showSeconds));
+    } catch {
+      // Still works for this visit.
+    }
+    update();
+  });
+  update();
+  setInterval(tick, 250);
 })();
 
 /* [MENU BAR - Show the device's real battery level] */
@@ -1133,7 +1163,7 @@ switchTab = function (id) {
   update();
 })();
 
-/* [MENU BAR - Open and close the File and Window menus] */
+/* [MENU BAR - Open and close the File, Edit and Window menus] */
 (function () {
   const buttons = [...document.querySelectorAll('.menu-button')];
   const panelFor = (button) => document.getElementById(button.getAttribute('aria-controls'));

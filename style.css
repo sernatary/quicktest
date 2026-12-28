@@ -45,8 +45,7 @@ body {
   -webkit-font-smoothing: antialiased;
   background-color: #0b0d1c;
 }
-body::before,
-body::after {
+body::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -54,20 +53,12 @@ body::after {
   pointer-events: none;
 }
 body::before {
-  background:
-    linear-gradient(rgba(40, 28, 8, 0.12), rgba(40, 28, 8, 0.22)),
-    var(--page-bg-image, url('files/liminal_bg.jpg')) center/cover no-repeat #cdbf9a;
+  background: var(--page-bg-image, url('files/wallpapers/aurora.jpg')) center/cover no-repeat
+    #1a1035;
 }
 /* Wallpaper picked from the View menu (script.js sets --custom-page-bg) */
 body.has-custom-image::before {
   background: var(--custom-page-bg) center/cover no-repeat #0b0d1c;
-}
-body::after {
-  background:
-    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(20, 14, 2, 0.6) 100%),
-    url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22220%22%20height=%22220%22%3E%3Cfilter%20id=%22n%22%3E%3CfeTurbulence%20type=%22fractalNoise%22%20baseFrequency=%22.85%22%20numOctaves=%222%22%20stitchTiles=%22stitch%22/%3E%3CfeColorMatrix%20values=%220%200%200%200%20.5%20%200%200%200%200%20.5%20%200%200%200%200%20.5%20%200%200%200%20.55%200%22/%3E%3C/filter%3E%3Crect%20width=%22220%22%20height=%22220%22%20filter=%22url%28%23n%29%22/%3E%3C/svg%3E');
-  mix-blend-mode: multiply;
-  opacity: 0.9;
 }
 /* [TOP MENU BAR] */
 /* DejaVu Sans stands in where Lucida is missing (Linux). It runs wide, so shrink it to match. */
@@ -124,6 +115,10 @@ body::after {
   color: inherit;
   cursor: default;
 }
+/* Edit overlaps its gaps so the menus keep their original spacing. */
+.menubar > [aria-controls='edit-menu'] {
+  margin-inline: -8px;
+}
 .menubar > b {
   font-weight: 700;
 }
@@ -178,7 +173,6 @@ body::after {
   font-style: normal;
 }
 @media (max-width: 720px) {
-  .menubar > span,
   .menubar-status svg:not(#battery) {
     display: none;
   }
@@ -190,6 +184,9 @@ body::after {
   }
   .menubar > button {
     padding: 0 4px 1px;
+  }
+  .menubar > [aria-controls='edit-menu'] {
+    margin-inline: 0;
   }
 }
 @media (max-width: 400px) {
@@ -203,7 +200,7 @@ body::after {
   }
 }
 
-/* [MENU BAR DROPDOWNS - File, View and Window] */
+/* [MENU BAR DROPDOWNS] */
 .menu-panel {
   position: fixed;
   z-index: 90;
@@ -243,6 +240,11 @@ body::after {
   outline: 0;
   background: linear-gradient(#5b86f4, #1c4be4);
   color: #fff;
+}
+#show-seconds[aria-pressed='true']::before {
+  content: '✓';
+  position: absolute;
+  left: 7px;
 }
 .background-preset:disabled {
   color: #a3a3a3;
@@ -420,7 +422,7 @@ a:hover {
 /* [SCROLLING TEXT] */
 .marquee-bar {
   background: rgba(0, 0, 0, 0.45);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(211, 226, 255, 0.16);
   border-radius: 10px;
   padding: 6px 0;
   margin-bottom: 14px;
@@ -1785,9 +1787,11 @@ button.minimize-btn:focus-visible {
   border-radius: 5px;
 }
 
-/* Site header */
+/* Site header, as see-through frosted glass */
 .header-banner {
-  background: linear-gradient(#dcdcdc, #d2d2d2 20%, #ababab);
+  background: linear-gradient(rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.44));
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 0 0 1px rgba(0, 0, 0, 0.35),
@@ -1805,7 +1809,7 @@ button.minimize-btn:focus-visible {
 .site-subtitle,
 .system-label {
   font: 12px var(--font);
-  color: #3a3a3a;
+  color: #1f1f1f;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 .blink-tag {
@@ -1819,16 +1823,9 @@ button.minimize-btn:focus-visible {
   text-shadow: none;
 }
 
-/* Scrolling text, like a dark floating panel */
-.marquee-bar {
-  background: rgba(24, 24, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 5px;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    0 6px 16px rgba(0, 0, 0, 0.4);
-  -webkit-mask-image: none;
-  mask-image: none;
+/* The tree is white, so flip it to black for the light header */
+.banner-trees img {
+  filter: invert(1);
 }
 
 /* Navigation, as a Finder-style sidebar */
@@ -1841,14 +1838,6 @@ button.minimize-btn:focus-visible {
 }
 .nav-list {
   gap: 0;
-}
-.nav-list::before {
-  content: '▼ PLACES';
-  padding: 0 10px 3px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #6f7f92;
-  text-shadow: 0 1px 0 #fff;
 }
 .nav-btn {
   padding: 0 10px 0 22px;

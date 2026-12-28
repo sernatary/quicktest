@@ -13,7 +13,7 @@
         document.head.appendChild(base);
         document.documentElement.style.setProperty(
           '--page-bg-image',
-          `url("${base.href}files/liminal_bg.jpg")`,
+          `url("${base.href}files/wallpapers/aurora.jpg")`,
         );
       }
     </script>
@@ -35,7 +35,8 @@
       ><b>Zaryan</b
       ><button type="button" class="menu-button" aria-expanded="false" aria-controls="file-menu"
         >File</button
-      ><span>Edit</span
+      ><button type="button" class="menu-button" aria-expanded="false" aria-controls="edit-menu"
+        >Edit</button
       ><button type="button" id="view-menu-button" aria-expanded="false">View</button
       ><button type="button" class="menu-button" aria-expanded="false" aria-controls="window-menu"
         >Window</button
@@ -96,10 +97,10 @@
         <div class="ticker-track"
           ><span
             >*** Welcome to Zaryan's Corner of the Web! I LOVE YOU FLORA!! YOU'RE AMAZING XANDER CRUZ. ***
-            New audio loaded in Winamp! *** Last updated: December 26th 2026 ***</span
+            New audio loaded in Winamp! *** Last updated: December 28th 2026 ***</span
           ><span aria-hidden="true"
             >*** Welcome to Zaryan's Corner of the Web! I LOVE YOU FLORA!! YOU'RE AMAZING XANDER CRUZ. ***
-            New audio loaded in Winamp! *** Last updated: December 26th 2026 ***</span
+            New audio loaded in Winamp! *** Last updated: December 28th 2026 ***</span
           ></div
         >
       </div>
@@ -243,6 +244,34 @@
                   📌 Site Updates &amp; Changelog:
                 </div>
                 <div class="changelog-scroll">
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/28/2026</span>
+                    <strong> Mac OS X makeover:</strong> Gave every window, button, slider, list and
+                    scrollbar the classic Mac OS X look, with a new Aurora default wallpaper and an
+                    inverted spinning tree.
+                  </div>
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/28/2026</span>
+                    <strong> Menu bar upgrade:</strong> Rebuilt the top bar and its menus in Mac OS X style
+                    with a real battery level, plus an option to show seconds on the clock under
+                    Edit.
+                  </div>
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/27/2026</span>
+                    <strong> Open Skin &amp; Knock Over:</strong> Load your own Winamp skins from the File
+                    menu, or knock every window into a pile you can throw around from the Window
+                    menu.
+                  </div>
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/27/2026</span>
+                    <strong> Wallpapers:</strong> Fixed the wallpaper picker and added Dark Forest and Mount
+                    Fuji.
+                  </div>
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/27/2026</span>
+                    <strong> Under the hood:</strong> Cleaned up all the code, split it into separate HTML,
+                    CSS and JavaScript files, and fixed the homepage on phones.
+                  </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/20/2026</span>
                     <strong> Homepage Winamp &amp; navigation polish:</strong> Added the horizontal
@@ -860,12 +889,17 @@
     <canvas id="face-swarm" aria-hidden="true"></canvas>
     <div id="dream-captions" aria-hidden="true"></div>
 
-    <!-- [MENUS - File and Window] -->
+    <!-- [MENUS - File, Edit and Window] -->
     <div id="file-menu" class="menu-panel" aria-label="File" hidden>
       <label class="background-upload"
         >Open Skin…<input type="file" id="skin-file" accept=".wsz,.zip" hidden
       /></label>
       <button type="button" class="background-preset" id="skin-default">Default Skin</button>
+    </div>
+    <div id="edit-menu" class="menu-panel" aria-label="Edit" hidden>
+      <button type="button" class="background-preset" id="show-seconds" aria-pressed="false"
+        >Show seconds on time</button
+      >
     </div>
     <div id="window-menu" class="menu-panel" aria-label="Window" hidden>
       <button type="button" class="background-preset" id="knock-over">Knock Over</button>
@@ -877,6 +911,8 @@
         >Pick file for background<input type="file" id="background-file" accept="image/*" hidden
       /></label>
       <div class="background-divider">Presets</div>
+      <button type="button" class="background-preset" data-wallpaper="aurora">Aurora</button>
+      <button type="button" class="background-preset" data-wallpaper="liminal">Liminal</button>
       <button type="button" class="background-preset" data-wallpaper="sequoia"
         >Sequoia Forest</button
       >
