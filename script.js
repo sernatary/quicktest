@@ -1089,9 +1089,50 @@ switchTab = function (id) {
     panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
     button.setAttribute('aria-expanded', String(open));
   });
+  // The OG design tints itself to match the wallpaper you pick.
+  function theme(src) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous'; // lets the canvas read colors when opened from disk
+    img.onload = () => {
+      const c = document.createElement('canvas'),
+        x = c.getContext('2d', { willReadFrequently: true });
+      c.width = c.height = 24;
+      x.drawImage(img, 0, 0, 24, 24);
+      const d = x.getImageData(0, 0, 24, 24).data;
+      let r = 0,
+        g = 0,
+        b = 0,
+        n = 0;
+      for (let i = 0; i < d.length; i += 16) {
+        r += d[i];
+        g += d[i + 1];
+        b += d[i + 2];
+        n++;
+      }
+      r = Math.round(r / n);
+      g = Math.round(g / n);
+      b = Math.round(b / n);
+      const darkBg = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.34,
+        accent = 'rgb(' + r + ',' + g + ',' + b + ')';
+      document.documentElement.style.setProperty('--theme-accent', accent);
+      document.body.classList.add('wallpaper-themed');
+      document.documentElement.style.setProperty('--theme-ink', '#fff5df');
+      document.documentElement.style.setProperty('--theme-title', '#f4e6c9');
+      document.documentElement.style.setProperty(
+        '--theme-glow',
+        darkBg ? 'rgba(240,240,230,.18)' : 'rgba(' + r + ',' + g + ',' + b + ',.25)',
+      );
+      document.documentElement.style.setProperty(
+        '--theme-border',
+        'rgba(' + r + ',' + g + ',' + b + ',.48)',
+      );
+    };
+    img.src = src;
+  }
   function apply(src) {
     document.body.style.setProperty('--custom-page-bg', 'url("' + src + '")');
     document.body.classList.add('has-custom-image');
+    theme(src);
     panel.classList.add('closed');
     button.setAttribute('aria-expanded', 'false');
   }
@@ -1119,8 +1160,12 @@ switchTab = function (id) {
     // Storage can be blocked; the clock just starts without seconds.
   }
   function tick() {
+    const wide = innerWidth > 560;
+    const showDate = wide && document.documentElement.classList.contains('og-design');
     const text = new Date().toLocaleString('en-US', {
-      weekday: innerWidth > 560 ? 'short' : undefined,
+      weekday: wide ? 'short' : undefined,
+      month: showDate ? 'short' : undefined,
+      day: showDate ? 'numeric' : undefined,
       hour: 'numeric',
       minute: '2-digit',
       second: showSeconds ? '2-digit' : undefined,
@@ -1142,6 +1187,7 @@ switchTab = function (id) {
   });
   update();
   setInterval(tick, 250);
+  addEventListener('designchange', tick);
 })();
 
 /* [MENU BAR - Show the device's real battery level] */
@@ -1487,4 +1533,355 @@ switchTab = function (id) {
 
   knockButton.addEventListener('click', knockOver);
   cleanButton.addEventListener('click', cleanUp);
+})();
+
+/* [VIEW MENU - Switch between the Mac OS X look and the OG design] */
+(function () {
+  const STORAGE_KEY = 'design';
+  const root = document.documentElement;
+  const macStyles = document.getElementById('mac-styles');
+  const button = document.getElementById('og-design');
+  let switching = false;
+
+  function show(og) {
+    // Turning a stylesheet off with "media" keeps it loaded, so switching back is instant.
+    const ogStyles = document.getElementById('og-styles');
+    if (ogStyles) ogStyles.media = og ? 'all' : 'not all';
+    macStyles.media = og ? 'not all' : 'all';
+    root.classList.toggle('og-design', og);
+    button.setAttribute('aria-pressed', String(og));
+    if (location.protocol === 'file:') {
+      const file = og ? 'files/liminal_bg.jpg' : 'files/wallpapers/aurora.jpg';
+      root.style.setProperty('--page-bg-image', `url("${new URL(file, document.baseURI).href}")`);
+    }
+    dispatchEvent(new Event('designchange'));
+    dispatchEvent(new Event('resize'));
+  }
+  function save(og) {
+    try {
+      localStorage.setItem(STORAGE_KEY, og ? 'og' : 'mac');
+    } catch {
+      // Still works for this visit.
+    }
+  }
+
+  button.addEventListener('click', () => {
+    if (switching) return;
+    const og = !root.classList.contains('og-design');
+    if (!og || document.getElementById('og-styles')) {
+      show(og);
+      save(og);
+      return;
+    }
+    // First time: wait for the old stylesheet, so the page never shows without one.
+    switching = true;
+    const link = window.addOgStyles('not all');
+    link.onload = () => {
+      switching = false;
+      show(true);
+      save(true);
+    };
+    link.onerror = () => {
+      switching = false;
+      link.remove();
+    };
+  });
+  show(root.classList.contains('og-design'));
+})();
+
+/* [WINDOW MENU - Snake, played with the site's 88x31 buttons] */
+(function () {
+  const CELL_W = 88;
+  const CELL_H = 31;
+  const START_LENGTH = 3;
+  const SLOWEST = 190; // milliseconds per move at the start
+  const FASTEST = 90;
+  const BEST_KEY = 'snake-best';
+  const DIRECTIONS = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+  const KEYS = {
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    KeyW: 'up',
+    KeyS: 'down',
+    KeyA: 'left',
+    KeyD: 'right',
+  };
+  const win = document.getElementById('snake-window');
+  const titlebar = win.querySelector('.titlebar');
+  const board = document.getElementById('snake-board');
+  const grid = document.getElementById('snake-grid');
+  const message = document.getElementById('snake-message');
+  const pauseButton = document.getElementById('snake-pause');
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+
+  let state = 'closed'; // closed, ready, playing, paused, over
+  let cols, rows, snake, food, facing, turns, score, timer;
+  let deck = [];
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    // Storage can be blocked; the best score just won't be remembered.
+  }
+
+  /* Pieces: every part of the snake is a different button from the wall. */
+  function nextButton() {
+    if (!deck.length) {
+      deck = [...document.querySelectorAll('#button-wall img')].filter((img) => img.naturalWidth);
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+    }
+    return deck.pop();
+  }
+  function makePiece(x, y) {
+    const el = document.createElement('div');
+    el.className = 'snake-cell';
+    const img = new Image(CELL_W, CELL_H);
+    const source = nextButton();
+    img.alt = source?.alt || '';
+    img.draggable = false;
+    if (source) img.src = source.currentSrc || source.src;
+    el.appendChild(img);
+    grid.appendChild(el);
+    const piece = { el, x, y };
+    place(piece);
+    return piece;
+  }
+  function place({ el, x, y }) {
+    el.style.transform = `translate(${x * CELL_W}px, ${y * CELL_H}px)`;
+  }
+  function placeFood() {
+    const free = [];
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (!snake.some((part) => part.x === x && part.y === y)) free.push({ x, y });
+      }
+    }
+    if (!free.length) return false;
+    const { x, y } = free[Math.floor(Math.random() * free.length)];
+    food = makePiece(x, y);
+    food.el.classList.add('snake-food');
+    return true;
+  }
+
+  /* Layout: buttons are shown at full size when they fit, and shrink evenly when they don't. */
+  const spareWidth = () => innerWidth - 46;
+  const spareHeight = () => innerHeight - 150;
+  function chooseGrid() {
+    cols = spareWidth() >= 10 * CELL_W ? 10 : 8;
+    const scale = Math.min(1, spareWidth() / (cols * CELL_W));
+    rows = Math.max(
+      10,
+      Math.min(cols === 10 ? 16 : 22, Math.floor(spareHeight() / (CELL_H * scale))),
+    );
+    grid.style.width = cols * CELL_W + 'px';
+    grid.style.height = rows * CELL_H + 'px';
+  }
+  function fit() {
+    if (win.hidden) return;
+    const scale = Math.min(1, spareWidth() / (cols * CELL_W), spareHeight() / (rows * CELL_H));
+    grid.style.transform = `scale(${scale})`;
+    board.style.width = cols * CELL_W * scale + 'px';
+    board.style.height = rows * CELL_H * scale + 'px';
+    moveTo(win.offsetLeft, win.offsetTop);
+  }
+  function moveTo(left, top) {
+    win.style.left = Math.max(0, Math.min(left, innerWidth - win.offsetWidth)) + 'px';
+    win.style.top = Math.max(28, Math.min(top, innerHeight - 40)) + 'px';
+  }
+
+  /* Game */
+  function setState(next, text) {
+    state = next;
+    clearTimeout(timer);
+    message.hidden = !text;
+    message.textContent = text || '';
+    pauseButton.disabled = next !== 'playing' && next !== 'paused';
+    pauseButton.textContent = next === 'paused' ? 'Resume' : 'Pause';
+    if (next === 'playing') queueMove();
+  }
+  function showScore() {
+    document.getElementById('snake-score').textContent = score;
+    document.getElementById('snake-best').textContent = best;
+  }
+  function newGame() {
+    grid.querySelectorAll('.snake-cell').forEach((el) => el.remove());
+    chooseGrid();
+    score = 0;
+    facing = 'right';
+    turns = [];
+    const y = Math.floor(rows * 0.75);
+    snake = [];
+    for (let i = 0; i < START_LENGTH; i++) snake.push(makePiece(START_LENGTH - i, y));
+    snake[0].el.classList.add('snake-head');
+    snake[0].el.dataset.facing = facing;
+    placeFood();
+    showScore();
+    fit();
+    setState(
+      'ready',
+      isTouch
+        ? 'Swipe to start'
+        : 'Press an arrow key to start\nArrows or WASD to steer, Space to pause',
+    );
+  }
+  function queueMove() {
+    timer = setTimeout(move, Math.max(FASTEST, SLOWEST - score * 3));
+  }
+  function move() {
+    if (turns.length) facing = turns.shift();
+    const head = snake[0];
+    const x = head.x + DIRECTIONS[facing].x;
+    const y = head.y + DIRECTIONS[facing].y;
+    const eating = x === food.x && y === food.y;
+    // The tail moves out of the way, unless the snake is growing.
+    const body = eating ? snake : snake.slice(0, -1);
+    const crashed =
+      x < 0 || y < 0 || x >= cols || y >= rows || body.some((p) => p.x === x && p.y === y);
+    if (crashed) return end('Game over!');
+
+    const old = snake.map((part) => ({ x: part.x, y: part.y }));
+    snake.forEach((part, i) => {
+      Object.assign(part, i ? old[i - 1] : { x, y });
+      place(part);
+    });
+    head.el.dataset.facing = facing;
+
+    if (eating) {
+      // The button you ate joins the end of the snake.
+      food.el.classList.remove('snake-food');
+      Object.assign(food, old[old.length - 1]);
+      place(food);
+      snake.push(food);
+      score++;
+      saveBest();
+      showScore();
+      if (!placeFood()) return end('You filled the whole board!');
+    }
+    queueMove();
+  }
+  function saveBest() {
+    if (score <= best) return;
+    best = score;
+    try {
+      localStorage.setItem(BEST_KEY, String(best));
+    } catch {
+      // Still counts for this visit.
+    }
+  }
+  function end(title) {
+    const buttons = score === 1 ? '1 button' : `${score} buttons`;
+    setState(
+      'over',
+      `${title}\nYou collected ${buttons}.\n${isTouch ? 'Tap' : 'Press Space'} to play again`,
+    );
+  }
+  function steer(direction) {
+    if (state === 'paused' || state === 'over') return;
+    const from = turns[turns.length - 1] || facing;
+    const a = DIRECTIONS[from];
+    const b = DIRECTIONS[direction];
+    // Ignore repeats and turning straight back into yourself.
+    if (a.x + b.x || a.y + b.y) {
+      if (direction !== from && turns.length < 2) turns.push(direction);
+      if (state === 'ready') setState('playing');
+    }
+  }
+  function pause() {
+    if (state === 'playing') setState('paused', 'Paused');
+  }
+  function togglePause() {
+    if (state === 'paused') setState('playing');
+    else if (state === 'over') newGame();
+    else pause();
+  }
+
+  /* Window */
+  function open() {
+    if (state === 'closed') {
+      win.hidden = false;
+      newGame();
+      moveTo((innerWidth - win.offsetWidth) / 2, (innerHeight + 28 - win.offsetHeight) / 2);
+    }
+    win.focus({ preventScroll: true });
+  }
+  document.getElementById('open-snake').addEventListener('click', open);
+  win.querySelector('.snake-close').addEventListener('click', () => {
+    setState('closed');
+    win.hidden = true;
+  });
+  document.getElementById('snake-new').addEventListener('click', () => {
+    newGame();
+    win.focus({ preventScroll: true });
+  });
+  pauseButton.addEventListener('click', () => {
+    togglePause();
+    win.focus({ preventScroll: true });
+  });
+
+  let grab = null;
+  titlebar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    grab = { x: e.clientX - win.offsetLeft, y: e.clientY - win.offsetTop };
+    titlebar.setPointerCapture(e.pointerId);
+  });
+  titlebar.addEventListener('pointermove', (e) => {
+    if (grab) moveTo(e.clientX - grab.x, e.clientY - grab.y);
+  });
+  ['pointerup', 'pointercancel'].forEach((type) =>
+    titlebar.addEventListener(type, () => (grab = null)),
+  );
+
+  let swipe = null;
+  board.addEventListener('pointerdown', (e) => {
+    swipe = { x: e.clientX, y: e.clientY, moved: false };
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 'right' : 'left');
+    else steer(dy > 0 ? 'down' : 'up');
+    swipe = { x: e.clientX, y: e.clientY, moved: true };
+  });
+  board.addEventListener('pointerup', () => {
+    if (swipe && !swipe.moved && (state === 'over' || state === 'paused')) togglePause();
+    swipe = null;
+  });
+  board.addEventListener('pointercancel', () => (swipe = null));
+
+  // Capture the keys first, so they don't scroll the page or control Winamp mid-game.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (state === 'closed' || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Leave the keys alone while the visitor is using something else on the page.
+      if (!win.contains(document.activeElement)) return;
+      if (KEYS[e.code]) steer(KEYS[e.code]);
+      else if (e.code === 'Space' && !e.target.closest('button')) {
+        if (!e.repeat) togglePause();
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
+  win.addEventListener('focusout', (e) => {
+    if (!win.contains(e.relatedTarget)) pause();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+  addEventListener('resize', fit);
 })();

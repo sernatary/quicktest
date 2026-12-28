@@ -241,7 +241,8 @@ body.has-custom-image::before {
   background: linear-gradient(#5b86f4, #1c4be4);
   color: #fff;
 }
-#show-seconds[aria-pressed='true']::before {
+#show-seconds[aria-pressed='true']::before,
+#og-design[aria-pressed='true']::before {
   content: '✓';
   position: absolute;
   left: 7px;
@@ -2054,5 +2055,155 @@ input[type='range']::-moz-range-thumb {
     overflow: hidden;
     text-overflow: ellipsis;
     margin-right: 12px;
+  }
+}
+
+/* [SNAKE - Collect the 88x31 buttons] */
+#snake-window {
+  position: fixed;
+  z-index: 45;
+  margin: 0;
+  animation: none;
+}
+#snake-window[hidden] {
+  display: none;
+}
+#snake-window:focus {
+  outline: 0;
+}
+#snake-window .titlebar {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+#snake-window .window-body {
+  padding: 10px;
+}
+button.snake-close {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.snake-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.snake-bar span {
+  margin-right: 8px;
+}
+.snake-bar .retro-btn:first-of-type {
+  margin-left: auto;
+}
+#snake-board {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #555;
+  touch-action: none;
+}
+#snake-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 87px, rgba(255, 255, 255, 0.07) 87px 88px),
+    repeating-linear-gradient(transparent 0 30px, rgba(255, 255, 255, 0.07) 30px 31px), #0c0f1a;
+}
+.snake-cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 88px;
+  height: 31px;
+}
+.snake-cell img {
+  display: block;
+  width: 88px;
+  height: 31px;
+}
+.snake-head {
+  z-index: 2;
+  outline: 3px solid #5dff6a;
+  outline-offset: -1px;
+}
+/* Two eyes on the side the snake is facing */
+.snake-head::before,
+.snake-head::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: radial-gradient(circle, #000 0 2px, #fff 2.6px);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+}
+.snake-head[data-facing='right']::before,
+.snake-head[data-facing='right']::after {
+  right: 5px;
+}
+.snake-head[data-facing='left']::before,
+.snake-head[data-facing='left']::after {
+  left: 5px;
+}
+.snake-head[data-facing='right']::before,
+.snake-head[data-facing='left']::before {
+  top: 4px;
+}
+.snake-head[data-facing='right']::after,
+.snake-head[data-facing='left']::after {
+  bottom: 4px;
+}
+.snake-head[data-facing='up']::before,
+.snake-head[data-facing='up']::after {
+  top: 3px;
+}
+.snake-head[data-facing='down']::before,
+.snake-head[data-facing='down']::after {
+  bottom: 3px;
+}
+.snake-head[data-facing='up']::before,
+.snake-head[data-facing='down']::before {
+  left: 24px;
+}
+.snake-head[data-facing='up']::after,
+.snake-head[data-facing='down']::after {
+  right: 24px;
+}
+.snake-food {
+  animation: snake-food 0.9s ease-in-out infinite alternate;
+}
+@keyframes snake-food {
+  from {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 16px 4px rgba(255, 255, 255, 0.55);
+  }
+}
+#snake-message {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  white-space: pre-line;
+}
+#snake-message[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snake-food {
+    animation: none;
+    box-shadow: 0 0 0 2px #fff;
   }
 }

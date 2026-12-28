@@ -2,9 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Keep these two above the script below: it changes how later relative paths resolve. -->
-    <link rel="stylesheet" href="style.css" />
+    <!-- Keep these above the last script here: it changes how later relative paths resolve. -->
+    <link rel="stylesheet" href="style.css" id="mac-styles" />
     <script src="script.js" defer></script>
+    <script>
+      // Adds the old look's stylesheet. Only loaded for visitors who pick View > OG Design.
+      const ogStylesUrl = new URL('og-design.css', document.baseURI).href;
+      window.addOgStyles = (media) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.id = 'og-styles';
+        link.media = media;
+        link.href = ogStylesUrl;
+        link.setAttribute('blocking', 'render');
+        document.getElementById('mac-styles').after(link);
+        return link;
+      };
+      try {
+        if (localStorage.getItem('design') === 'og') {
+          document.documentElement.classList.add('og-design');
+          document.getElementById('mac-styles').media = 'not all';
+          window.addOgStyles('all');
+        }
+      } catch {
+        // Storage can be blocked; the page just starts in the Mac OS X look.
+      }
+    </script>
     <script>
       // Resolve repository assets when this preview is opened from disk.
       if (location.protocol === 'file:') {
@@ -244,6 +267,11 @@
                   📌 Site Updates &amp; Changelog:
                 </div>
                 <div class="changelog-scroll">
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/28/2026</span>
+                    <strong> Snake &amp; OG Design:</strong> Play Snake with the 88x31 buttons from the
+                    Window menu, or bring back the site's old look with OG Design in the View menu.
+                  </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
                     <strong> Mac OS X makeover:</strong> Gave every window, button, slider, list and
@@ -524,6 +552,7 @@
 
                   <div class="webring-box">
                     <div
+                      class="webring-title"
                       style="font-size: 11px; font-weight: bold; margin-bottom: 4px"
                     >
                       ★·.·´¯`·.·★ RETRO MAC &amp; INDIE WEB RING ★·.·´¯`·.·★
@@ -860,19 +889,27 @@
         </a>
         <a
           class="credit-profile"
-          href="https://github.com/RepentedXander"
+          href="https://slidesum.cash"
           target="_blank"
           rel="noopener noreferrer"
         >
           <img src="https://github.com/RepentedXander.png?size=80" alt="" width="40" height="40" />
           <span
-            ><strong>RepentedXander</strong><small>@RepentedXander · Contributor</small
+            ><strong>RepentedXander</strong><small>@RepentedXander · Developer</small
             ><small>Interface, navigation, audio players and styling.</small></span
           >
-          <svg viewBox="0 0 16 16" aria-hidden="true" width="17" height="17" fill="currentColor">
-            <path
-              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.88-1.17-.88-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.89.87 2.35.67.07-.52.28-.87.51-1.07-1.77-.2-3.63-.88-3.63-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.3c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-            />
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+          >
+            <circle cx="8" cy="8" r="6.8" />
+            <ellipse cx="8" cy="8" rx="3" ry="6.8" />
+            <path d="M1.2 8h13.6" />
           </svg>
         </a>
         <h3>Software credits</h3>
@@ -883,6 +920,40 @@
           >
           power the player and visualizer.</p
         >
+      </div>
+    </div>
+
+    <!-- [SNAKE - Opened from the Window menu] -->
+    <div
+      id="snake-window"
+      class="retro-window"
+      role="dialog"
+      aria-label="Snake"
+      tabindex="-1"
+      hidden
+    >
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <span>🐍</span>
+          <span>88x31 Snake</span>
+        </div>
+        <div class="titlebar-controls"
+          ><button type="button" class="win-ctrl-btn snake-close" aria-label="Close Snake"></button
+          ><span class="win-ctrl-btn" aria-hidden="true"></span
+          ><span class="win-ctrl-btn" aria-hidden="true"></span
+        ></div>
+      </div>
+      <div class="window-body">
+        <div class="snake-bar">
+          <span>Score: <b id="snake-score">0</b></span>
+          <span>Best: <b id="snake-best">0</b></span>
+          <button type="button" class="retro-btn" id="snake-pause">Pause</button>
+          <button type="button" class="retro-btn" id="snake-new">New Game</button>
+        </div>
+        <div id="snake-board">
+          <div id="snake-grid"></div>
+          <div id="snake-message" role="status"></div>
+        </div>
       </div>
     </div>
 
@@ -902,6 +973,7 @@
       >
     </div>
     <div id="window-menu" class="menu-panel" aria-label="Window" hidden>
+      <button type="button" class="background-preset" id="open-snake">Snake</button>
       <button type="button" class="background-preset" id="knock-over">Knock Over</button>
       <button type="button" class="background-preset" id="clean-up" disabled>Clean Up</button>
     </div>
@@ -924,6 +996,10 @@
       >
       <button type="button" class="background-preset" data-wallpaper="fuji"
         >Mount Fuji</button
+      >
+      <div class="background-divider">Design</div>
+      <button type="button" class="background-preset" id="og-design" aria-pressed="false"
+        >OG Design</button
       >
     </div>
   </body>
