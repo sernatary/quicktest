@@ -796,10 +796,8 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
     .forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tabLink)));
   const clk = $('clock'),
     tick = () =>
-      (clk.textContent = new Date().toLocaleString([], {
+      (clk.textContent = new Date().toLocaleString('en-US', {
         weekday: 'short',
-        month: 'short',
-        day: 'numeric',
         hour: 'numeric',
         minute: '2-digit',
       }));
@@ -1147,6 +1145,32 @@ switchTab = function (id) {
     blobUrl = URL.createObjectURL(f);
     apply(blobUrl);
   };
+})();
+
+/* [MENU BAR - Show the device's real battery level] */
+(async function () {
+  // Chrome, Edge and Opera only. Firefox and Safari don't share battery info.
+  if (!navigator.getBattery) return;
+  const icon = document.getElementById('battery');
+  const level = icon.querySelector('.battery-level');
+  const FULL_WIDTH = 18;
+  let battery;
+  try {
+    battery = await navigator.getBattery();
+  } catch {
+    return;
+  }
+  function update() {
+    const percent = Math.round(battery.level * 100);
+    level.setAttribute('width', (FULL_WIDTH * battery.level).toFixed(1));
+    icon.classList.toggle('is-charging', battery.charging);
+    icon.classList.toggle('is-low', !battery.charging && percent <= 20);
+    icon.querySelector('title').textContent =
+      `Battery: ${percent}%` + (battery.charging ? ', plugged in' : '');
+    icon.removeAttribute('hidden');
+  }
+  ['levelchange', 'chargingchange'].forEach((type) => battery.addEventListener(type, update));
+  update();
 })();
 
 /* [MENU BAR - Open and close the File and Window menus] */
