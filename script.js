@@ -1084,6 +1084,7 @@ switchTab = function (id) {
   wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
   wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
   let blobUrl = null;
+  let applied = null;
   button.addEventListener('click', () => {
     const open = panel.classList.toggle('closed') === false;
     panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
@@ -1091,9 +1092,11 @@ switchTab = function (id) {
   });
   // The OG design tints itself to match the wallpaper you pick.
   function theme(src) {
+    applied = src;
     const img = new Image();
     img.crossOrigin = 'anonymous'; // lets the canvas read colors when opened from disk
     img.onload = () => {
+      if (applied !== src) return; // another wallpaper was picked meanwhile
       const c = document.createElement('canvas'),
         x = c.getContext('2d', { willReadFrequently: true });
       c.width = c.height = 24;
@@ -1133,19 +1136,102 @@ switchTab = function (id) {
     document.body.style.setProperty('--custom-page-bg', 'url("' + src + '")');
     document.body.classList.add('has-custom-image');
     theme(src);
+  }
+  // Goes back to whichever wallpaper the current design starts with.
+  function useDefault() {
+    applied = null;
+    document.body.classList.remove('has-custom-image', 'wallpaper-themed');
+  }
+  function closePanel() {
     panel.classList.add('closed');
     button.setAttribute('aria-expanded', 'false');
   }
-  document
-    .querySelectorAll('[data-wallpaper]')
-    .forEach((b) => (b.onclick = () => apply(wallpapers[b.dataset.wallpaper])));
-  document.getElementById('background-file').onchange = (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
+
+  // Remember the choice. Presets are saved by name in localStorage. Pictures from the
+  // visitor's device are too big for that (or a cookie), so they go in IndexedDB.
+  const STORAGE_KEY = 'wallpaper';
+  function remember(name) {
+    try {
+      if (name) localStorage.setItem(STORAGE_KEY, name);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage can be blocked; the wallpaper still works for this visit.
+    }
+  }
+  function pictureStore(mode, action) {
+    return new Promise((resolve, reject) => {
+      const opening = indexedDB.open('wallpaper', 1);
+      opening.onupgradeneeded = () => opening.result.createObjectStore('pictures');
+      opening.onerror = () => reject(opening.error);
+      opening.onsuccess = () => {
+        const db = opening.result;
+        const transaction = db.transaction('pictures', mode);
+        const request = action(transaction.objectStore('pictures'));
+        transaction.oncomplete = () => {
+          db.close();
+          resolve(request.result);
+        };
+        transaction.onabort = () => {
+          db.close();
+          reject(transaction.error);
+        };
+      };
+    });
+  }
+  function applyPicture(file) {
     if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(f);
+    blobUrl = URL.createObjectURL(file);
     apply(blobUrl);
+  }
+
+  document.querySelectorAll('[data-wallpaper]').forEach((preset) => {
+    preset.onclick = () => {
+      const name = preset.dataset.wallpaper;
+      const og = document.documentElement.classList.contains('og-design');
+      if (name === (og ? 'liminal' : 'aurora')) {
+        document.documentElement.style.removeProperty('--page-bg-image');
+        dispatchEvent(new Event('defaultwallpaper'));
+        useDefault();
+        remember(null);
+      } else {
+        apply(wallpapers[name]);
+        remember(name);
+      }
+      closePanel();
+    };
+  });
+  document.getElementById('background-file').onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    applyPicture(file);
+    closePanel();
+    try {
+      await pictureStore('readwrite', (store) => store.put(file, 'current'));
+      remember('picture');
+    } catch {
+      // No room or no permission to save it. It still shows for this visit.
+      remember(null);
+    }
   };
+
+  // Bring back the last choice.
+  (async () => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'picture') {
+        const file = await pictureStore('readonly', (store) => store.get('current'));
+        if (file && !applied) applyPicture(file);
+      } else if (Object.hasOwn(wallpapers, saved)) {
+        apply(wallpapers[saved]);
+      }
+    } catch {
+      // Nothing saved, or it can't be read.
+    }
+    // The page head may have hidden the default wallpaper while this loaded.
+    if (!applied) document.documentElement.style.removeProperty('--page-bg-image');
+  })();
 })();
 
 /* [MENU BAR - Clock, with optional seconds from the Edit menu] */
@@ -1543,6 +1629,13 @@ switchTab = function (id) {
   const button = document.getElementById('og-design');
   let switching = false;
 
+  // Pages opened from disk need the wallpaper's full address.
+  function showDefaultWallpaper() {
+    if (location.protocol !== 'file:') return;
+    const og = root.classList.contains('og-design');
+    const file = og ? 'files/liminal_bg.jpg' : 'files/wallpapers/aurora.jpg';
+    root.style.setProperty('--page-bg-image', `url("${new URL(file, document.baseURI).href}")`);
+  }
   function show(og) {
     // Turning a stylesheet off with "media" keeps it loaded, so switching back is instant.
     const ogStyles = document.getElementById('og-styles');
@@ -1550,10 +1643,7 @@ switchTab = function (id) {
     macStyles.media = og ? 'not all' : 'all';
     root.classList.toggle('og-design', og);
     button.setAttribute('aria-pressed', String(og));
-    if (location.protocol === 'file:') {
-      const file = og ? 'files/liminal_bg.jpg' : 'files/wallpapers/aurora.jpg';
-      root.style.setProperty('--page-bg-image', `url("${new URL(file, document.baseURI).href}")`);
-    }
+    showDefaultWallpaper();
     dispatchEvent(new Event('designchange'));
     dispatchEvent(new Event('resize'));
   }
@@ -1586,22 +1676,25 @@ switchTab = function (id) {
       link.remove();
     };
   });
+  addEventListener('defaultwallpaper', showDefaultWallpaper);
   show(root.classList.contains('og-design'));
 })();
 
 /* [WINDOW MENU - Snake, played with the site's 88x31 buttons] */
 (function () {
-  const CELL_W = 88;
-  const CELL_H = 31;
-  const START_LENGTH = 3;
+  const SQUARE = 31; // the grid squares are as wide as a button is tall
+  const STEP = 3 * SQUARE; // each move is one whole button long
+  const BUTTON_W = 88;
+  const BUTTON_H = 31;
+  const START_BUTTONS = 3;
   const SLOWEST = 190; // milliseconds per move at the start
   const FASTEST = 90;
   const BEST_KEY = 'snake-best';
   const DIRECTIONS = {
-    up: { x: 0, y: -1 },
-    down: { x: 0, y: 1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
+    up: { x: 0, y: -1, angle: -90 },
+    down: { x: 0, y: 1, angle: 90 },
+    left: { x: -1, y: 0, angle: 180 },
+    right: { x: 1, y: 0, angle: 0 },
   };
   const KEYS = {
     ArrowUp: 'up',
@@ -1622,7 +1715,8 @@ switchTab = function (id) {
   const isTouch = matchMedia('(pointer: coarse)').matches;
 
   let state = 'closed'; // closed, ready, playing, paused, over
-  let cols, rows, snake, food, facing, turns, score, timer;
+  // trail: the spots the head has been on, newest first. Each button joins one spot to the next.
+  let cols, rows, trail, parts, food, facing, turns, score, timer;
   let deck = [];
   let best = 0;
   try {
@@ -1642,56 +1736,72 @@ switchTab = function (id) {
     }
     return deck.pop();
   }
-  function makePiece(x, y) {
+  function makePart() {
     const el = document.createElement('div');
-    el.className = 'snake-cell';
-    const img = new Image(CELL_W, CELL_H);
+    el.className = 'snake-part';
+    const img = new Image(BUTTON_W, BUTTON_H);
     const source = nextButton();
     img.alt = source?.alt || '';
     img.draggable = false;
     if (source) img.src = source.currentSrc || source.src;
     el.appendChild(img);
     grid.appendChild(el);
-    const piece = { el, x, y };
-    place(piece);
-    return piece;
+    return el;
   }
-  function place({ el, x, y }) {
-    el.style.transform = `translate(${x * CELL_W}px, ${y * CELL_H}px)`;
+  // Spots are three squares apart, in the middle of their 3x3 block.
+  function position(el, x, y, angle) {
+    const left = (x + 0.5) * STEP - BUTTON_W / 2;
+    const top = (y + 0.5) * STEP - BUTTON_H / 2;
+    el.style.transform = `translate(${left}px, ${top}px) rotate(${angle}deg)`;
   }
+  const isOn = (spots, x, y) => spots.some((spot) => spot.x === x && spot.y === y);
   function placeFood() {
     const free = [];
     for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        if (!snake.some((part) => part.x === x && part.y === y)) free.push({ x, y });
-      }
+      for (let x = 0; x < cols; x++) if (!isOn(trail, x, y)) free.push({ x, y });
     }
     if (!free.length) return false;
-    const { x, y } = free[Math.floor(Math.random() * free.length)];
-    food = makePiece(x, y);
+    food = { ...free[Math.floor(Math.random() * free.length)], el: makePart() };
     food.el.classList.add('snake-food');
+    position(food.el, food.x, food.y, 0);
     return true;
   }
 
-  /* Layout: buttons are shown at full size when they fit, and shrink evenly when they don't. */
+  /* Drawing: every button points up, down, left or right, and lines up with the grid. */
+  function draw() {
+    parts.forEach((el, i) => {
+      const front = trail[i];
+      const back = trail[i + 1];
+      const direction = Object.values(DIRECTIONS).find(
+        ({ x, y }) => x === front.x - back.x && y === front.y - back.y,
+      );
+      // One square back from the front spot, so corners meet without overlapping.
+      position(el, front.x - direction.x / 3, front.y - direction.y / 3, direction.angle);
+    });
+  }
+
+  /* Layout: the board fills the screen it's on, and the buttons shrink evenly to suit. */
   const spareWidth = () => innerWidth - 46;
   const spareHeight = () => innerHeight - 150;
   function chooseGrid() {
-    cols = spareWidth() >= 10 * CELL_W ? 10 : 8;
-    const scale = Math.min(1, spareWidth() / (cols * CELL_W));
-    rows = Math.max(
-      10,
-      Math.min(cols === 10 ? 16 : 22, Math.floor(spareHeight() / (CELL_H * scale))),
+    const fewestCols = 8;
+    const fewestRows = 9;
+    const scale = Math.min(
+      0.75,
+      spareWidth() / (fewestCols * STEP),
+      spareHeight() / (fewestRows * STEP),
     );
-    grid.style.width = cols * CELL_W + 'px';
-    grid.style.height = rows * CELL_H + 'px';
+    cols = Math.min(14, Math.floor(spareWidth() / (STEP * scale) + 0.001));
+    rows = Math.min(13, Math.floor(spareHeight() / (STEP * scale) + 0.001));
+    grid.style.width = cols * STEP + 'px';
+    grid.style.height = rows * STEP + 'px';
   }
   function fit() {
     if (win.hidden) return;
-    const scale = Math.min(1, spareWidth() / (cols * CELL_W), spareHeight() / (rows * CELL_H));
+    const scale = Math.min(0.75, spareWidth() / (cols * STEP), spareHeight() / (rows * STEP));
     grid.style.transform = `scale(${scale})`;
-    board.style.width = cols * CELL_W * scale + 'px';
-    board.style.height = rows * CELL_H * scale + 'px';
+    board.style.width = cols * STEP * scale + 'px';
+    board.style.height = rows * STEP * scale + 'px';
     moveTo(win.offsetLeft, win.offsetTop);
   }
   function moveTo(left, top) {
@@ -1714,17 +1824,19 @@ switchTab = function (id) {
     document.getElementById('snake-best').textContent = best;
   }
   function newGame() {
-    grid.querySelectorAll('.snake-cell').forEach((el) => el.remove());
+    grid.querySelectorAll('.snake-part').forEach((el) => el.remove());
     chooseGrid();
     score = 0;
     facing = 'right';
     turns = [];
     const y = Math.floor(rows * 0.75);
-    snake = [];
-    for (let i = 0; i < START_LENGTH; i++) snake.push(makePiece(START_LENGTH - i, y));
-    snake[0].el.classList.add('snake-head');
-    snake[0].el.dataset.facing = facing;
+    trail = [];
+    for (let i = 0; i <= START_BUTTONS; i++) trail.push({ x: START_BUTTONS - i, y });
+    parts = [];
+    for (let i = 0; i < START_BUTTONS; i++) parts.push(makePart());
+    parts[0].classList.add('snake-head');
     placeFood();
+    draw();
     showScore();
     fit();
     setState(
@@ -1739,34 +1851,26 @@ switchTab = function (id) {
   }
   function move() {
     if (turns.length) facing = turns.shift();
-    const head = snake[0];
-    const x = head.x + DIRECTIONS[facing].x;
-    const y = head.y + DIRECTIONS[facing].y;
+    const x = trail[0].x + DIRECTIONS[facing].x;
+    const y = trail[0].y + DIRECTIONS[facing].y;
     const eating = x === food.x && y === food.y;
     // The tail moves out of the way, unless the snake is growing.
-    const body = eating ? snake : snake.slice(0, -1);
-    const crashed =
-      x < 0 || y < 0 || x >= cols || y >= rows || body.some((p) => p.x === x && p.y === y);
-    if (crashed) return end('Game over!');
+    const body = trail.slice(0, eating ? parts.length : parts.length - 1);
+    if (x < 0 || y < 0 || x >= cols || y >= rows || isOn(body, x, y)) return end('Game over!');
 
-    const old = snake.map((part) => ({ x: part.x, y: part.y }));
-    snake.forEach((part, i) => {
-      Object.assign(part, i ? old[i - 1] : { x, y });
-      place(part);
-    });
-    head.el.dataset.facing = facing;
-
+    trail.unshift({ x, y });
     if (eating) {
       // The button you ate joins the end of the snake.
       food.el.classList.remove('snake-food');
-      Object.assign(food, old[old.length - 1]);
-      place(food);
-      snake.push(food);
+      parts.push(food.el);
       score++;
       saveBest();
       showScore();
-      if (!placeFood()) return end('You filled the whole board!');
+    } else {
+      trail.pop();
     }
+    draw();
+    if (eating && !placeFood()) return end('You filled the whole board!');
     queueMove();
   }
   function saveBest() {

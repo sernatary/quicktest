@@ -2048,70 +2048,45 @@ button.snake-close {
   left: 0;
   transform-origin: 0 0;
   background:
-    repeating-linear-gradient(90deg, transparent 0 87px, rgba(255, 255, 255, 0.07) 87px 88px),
-    repeating-linear-gradient(transparent 0 30px, rgba(255, 255, 255, 0.07) 30px 31px), #0c0f1a;
+    repeating-linear-gradient(90deg, transparent 0 30px, rgba(255, 255, 255, 0.06) 30px 31px),
+    repeating-linear-gradient(transparent 0 30px, rgba(255, 255, 255, 0.06) 30px 31px), #0c0f1a;
 }
-.snake-cell {
+/* One 88x31 button. script.js moves and turns it. */
+.snake-part {
   position: absolute;
   top: 0;
   left: 0;
   width: 88px;
   height: 31px;
 }
-.snake-cell img {
+.snake-part img {
   display: block;
   width: 88px;
   height: 31px;
 }
 .snake-head {
-  z-index: 2;
   outline: 3px solid #5dff6a;
   outline-offset: -1px;
 }
-/* Two eyes on the side the snake is facing */
+/* The eyes sit at the front, and turn with the head. */
 .snake-head::before,
 .snake-head::after {
   content: '';
   position: absolute;
+  right: 5px;
   width: 9px;
   height: 9px;
   background: radial-gradient(circle, #000 0 2px, #fff 2.6px);
   border-radius: 50%;
   box-shadow: 0 0 0 1px #000;
 }
-.snake-head[data-facing='right']::before,
-.snake-head[data-facing='right']::after {
-  right: 5px;
-}
-.snake-head[data-facing='left']::before,
-.snake-head[data-facing='left']::after {
-  left: 5px;
-}
-.snake-head[data-facing='right']::before,
-.snake-head[data-facing='left']::before {
+.snake-head::before {
   top: 4px;
 }
-.snake-head[data-facing='right']::after,
-.snake-head[data-facing='left']::after {
+.snake-head::after {
   bottom: 4px;
 }
-.snake-head[data-facing='up']::before,
-.snake-head[data-facing='up']::after {
-  top: 3px;
-}
-.snake-head[data-facing='down']::before,
-.snake-head[data-facing='down']::after {
-  bottom: 3px;
-}
-.snake-head[data-facing='up']::before,
-.snake-head[data-facing='down']::before {
-  left: 24px;
-}
-.snake-head[data-facing='up']::after,
-.snake-head[data-facing='down']::after {
-  right: 24px;
-}
-.snake-food {
+.snake-food img {
   animation: snake-food 0.9s ease-in-out infinite alternate;
 }
 @keyframes snake-food {
@@ -2141,7 +2116,7 @@ button.snake-close {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .snake-food {
+  .snake-food img {
     animation: none;
     box-shadow: 0 0 0 2px #fff;
   }
