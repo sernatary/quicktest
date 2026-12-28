@@ -1728,7 +1728,7 @@ button.minimize-btn:focus-visible {
   flex-direction: column;
   gap: 5px;
   width: 225px;
-  max-height: 240px;
+  max-height: 340px;
   left: 0;
   padding: 10px;
   overflow: hidden;
