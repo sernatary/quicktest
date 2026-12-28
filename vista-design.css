@@ -1,0 +1,821 @@
+/* [VISTA DESIGN - Glass desktop look for View > Vista Design] */
+/* This loads on top of style.css, so it only holds what looks different. */
+@font-face {
+  font-family: 'Selawik Web';
+  font-weight: 400;
+  font-display: swap;
+  src: url('files/vista/selawik-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Selawik Web';
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('files/vista/selawik-latin-600-normal.woff2') format('woff2');
+}
+:root {
+  --font: 'Segoe UI', 'Selawik Web', 'Open Sans', Tahoma, sans-serif;
+  --mono: Consolas, 'Lucida Console', 'DejaVu Sans Mono', monospace;
+  --line: #b9c4cf;
+  --dim: #5a6673;
+  --blue: #3c7fb1;
+  --cyan: #0066cc;
+  --bar: 30px;
+  --pick: linear-gradient(#f0f8fe, #d3e9fb);
+  --selection: linear-gradient(#e3f2fd, #c0dffa);
+  --aqua: linear-gradient(#e5f4fc, #c4e5f6 49%, #98d1ef 50%, #68b3db);
+  --button: linear-gradient(#f4f4f4, #ebebeb 49%, #dddddd 50%, #cfcfcf);
+  --hover: linear-gradient(#eaf6fd, #d9f0fc 49%, #bee6fd 50%, #a7d9f5);
+  --glass-line: rgba(10, 25, 38, 0.72);
+}
+body {
+  padding-top: 20px;
+  padding-bottom: calc(var(--bar) + 20px);
+  background-color: #06303a;
+}
+body::before {
+  background: var(--page-bg-image, url('files/wallpapers/vista.jpg')) center/cover no-repeat #06303a;
+}
+::selection {
+  background: #3399ff;
+  color: #fff;
+}
+
+/* [GLASS - Colors measured from a Vista screenshot] */
+/* Dark tint, with a light sheen across the top that fades out */
+:root {
+  --glass: rgba(26, 27, 27, 0.75);
+  --sheen: linear-gradient(rgba(255, 255, 255, 0.24) 32px, rgba(255, 255, 255, 0) 116px);
+  --glass-edge:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.38),
+    0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* [TASKBAR - The menu bar, moved to the bottom of the screen] */
+.menubar {
+  inset: auto 0 0;
+  gap: 0;
+  height: var(--bar);
+  padding: 0;
+  background:
+    linear-gradient(
+      rgba(255, 255, 255, 0.39),
+      rgba(255, 255, 255, 0.51) 6%,
+      rgba(255, 255, 255, 0.43) 12%,
+      rgba(255, 255, 255, 0.37) 25%,
+      rgba(255, 255, 255, 0.27) 36%,
+      rgba(255, 255, 255, 0.22) 42%,
+      rgba(255, 255, 255, 0.08) 48%,
+      rgba(255, 255, 255, 0.02) 53%,
+      rgba(255, 255, 255, 0) 59%
+    ),
+    rgba(20, 24, 24, 0.74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  line-height: var(--bar);
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+/* File to Help sit in the Start menu */
+.menubar > b:not(.logo),
+.menubar > button {
+  display: none;
+}
+
+/* The Start button: it's the menu bar's logo button, bigger than the taskbar */
+.menubar .logo {
+  --orb: calc(var(--bar) * 1.4);
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: var(--orb);
+  height: var(--orb);
+  margin: calc(var(--bar) * -0.2) 0 0 8px;
+  background: url('files/vista/orb.svg') center/contain no-repeat;
+  border-radius: 50%;
+}
+.menubar .logo svg {
+  display: none;
+}
+.menubar .logo:hover,
+.menubar .logo[aria-expanded='true'] {
+  filter: brightness(1.2) drop-shadow(0 0 4px #7fdcff);
+}
+.menubar .logo:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 0;
+}
+
+/* Notification area */
+.menubar-status {
+  gap: 10px;
+  align-self: stretch;
+  margin-left: auto;
+}
+.menubar-status svg:not(#battery) [stroke] {
+  stroke: #fff;
+}
+.menubar-status svg:not(#battery) [fill='#1c1c1c'] {
+  fill: #fff;
+}
+#battery rect[stroke] {
+  stroke: #e6e6e6;
+}
+#battery path[fill='#555'] {
+  fill: #e6e6e6;
+}
+.battery-level {
+  fill: #7ddb4e;
+}
+.battery-bolt {
+  fill: #fff;
+  stroke: #222;
+}
+#clock {
+  display: block;
+  padding: 0 12px;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* The Navigation window's buttons, as the small icons beside the Start button */
+.retro-window:has(.nav-list),
+.retro-window:has(.nav-list) .window-body {
+  display: contents !important;
+}
+.retro-window:has(.nav-list) .titlebar,
+.retro-window:has(.nav-list)::after {
+  display: none;
+}
+.nav-list {
+  position: fixed;
+  z-index: 51;
+  inset: auto auto 0 61px;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  height: var(--bar);
+}
+.nav-btn {
+  position: relative;
+  width: 24px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  background: var(--icon) center/17px 17px no-repeat;
+  border-radius: 3px;
+  box-shadow: none;
+}
+.nav-btn > span {
+  display: none;
+}
+/* The page's name shows above its icon */
+.nav-btn::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  padding: 0 6px;
+  background: linear-gradient(#fff, #e4e5f0);
+  border: 1px solid #767676;
+  border-radius: 2px;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4);
+  font: 12px/18px var(--font);
+  color: #333;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.nav-btn:is(:hover, :focus-visible)::before {
+  visibility: visible;
+}
+.nav-btn[data-tab='home'] {
+  --icon: url('files/vista/home.svg');
+}
+.nav-btn[data-tab='about'] {
+  --icon: url('files/vista/about.svg');
+}
+.nav-btn[data-tab='links'] {
+  --icon: url('files/vista/links.svg');
+}
+.nav-btn[data-tab='milkdrop'] {
+  --icon: url('files/vista/milkdrop.svg');
+}
+.nav-btn:hover,
+.nav-btn.active {
+  background:
+    var(--icon) center/17px 17px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.12) 49%, transparent 50%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.nav-btn:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -2px;
+}
+/* Phones: a taller bar with more room between the icons */
+@media (max-width: 720px) {
+  :root {
+    --bar: 38px;
+  }
+  .nav-list {
+    left: 70px;
+  }
+  .nav-btn {
+    width: 32px;
+    height: 30px;
+    background-size:
+      20px 20px,
+      auto;
+  }
+}
+@media (hover: none) {
+  .nav-btn:hover::before {
+    visibility: hidden;
+  }
+}
+
+/* [START MENU] */
+#start-menu:not([hidden]) {
+  position: fixed;
+  z-index: 49;
+  bottom: calc(var(--bar) + 1px);
+  left: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 1fr 22px / 252px 1fr;
+  gap: 9px 8px;
+  width: min(408px, 100vw - 4px);
+  min-height: 350px;
+  padding: 8px 8px 8px;
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 7px 7px 0 0;
+  box-shadow: var(--glass-edge);
+  font: 12px/16px var(--font);
+}
+#start-menu button {
+  margin: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.start-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px;
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  color: #1c1c1c;
+}
+.start-list {
+  flex: 1 1 0;
+  overflow: auto;
+}
+#start-pinned:not([hidden]) {
+  flex-basis: auto;
+}
+#start-results {
+  padding: 2px 0;
+  text-indent: 6px;
+}
+.start-left hr {
+  margin: 3px 6px;
+  border: 0;
+  border-top: 1px solid #d9e1e8;
+}
+#start-menu .start-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  padding: 0 6px 0 39px;
+  background: var(--icon) 4px center/30px 30px no-repeat;
+  border-radius: 3px;
+  color: inherit;
+}
+#start-menu #start-results .start-item {
+  height: 24px;
+  padding-left: 10px;
+  background: none;
+  text-indent: 0;
+}
+.start-item b {
+  font-weight: 600;
+}
+.start-item small {
+  font-size: 12px;
+  line-height: 14px;
+  color: #6b6b6b;
+}
+.start-item[data-start-tab='home'] {
+  --icon: url('files/vista/home.svg');
+}
+.start-item[data-start-tab='milkdrop'] {
+  --icon: url('files/vista/milkdrop.svg');
+}
+.start-item[data-start-tab='about'] {
+  --icon: url('files/vista/about.svg');
+}
+.start-item[data-start-tab='links'] {
+  --icon: url('files/vista/links.svg');
+}
+.start-item[data-start-click='open-snake'] {
+  --icon: url('files/vista/snake.svg');
+}
+.start-item[data-start-click='knock-over'] {
+  --icon: url('files/vista/knock.svg');
+}
+#start-menu .start-item:is(:hover, :focus-visible),
+#start-all:is(:hover, :focus-visible) {
+  background-color: #dceffb;
+  box-shadow: inset 0 0 0 1px #a9d2f0;
+  outline: 0;
+}
+#start-menu #start-all {
+  position: relative;
+  height: 30px;
+  margin-top: 7px;
+  padding: 0 0 0 39px;
+  background: none;
+  border-radius: 3px;
+  font-weight: 600;
+  color: inherit;
+}
+#start-all::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 6px;
+  right: 6px;
+  border-top: 1px solid #d9e1e8;
+}
+#start-all::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  border: solid transparent;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #1c1c1c;
+}
+#start-all.is-back::after {
+  rotate: 180deg;
+}
+
+/* Right side: your picture, your name and the File–Help menus */
+.start-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#start-menu #start-picture {
+  flex-shrink: 0;
+  align-self: center;
+  width: 56px;
+  height: 56px;
+  margin: -33px 0 11px;
+  padding: 4px;
+  overflow: hidden;
+  background:
+    linear-gradient(#2f8f8a, #0c3a44) content-box,
+    linear-gradient(135deg, #d9f0f2, #6fa3ab 45%, #3f727b 55%, #9fd0d6);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.5);
+}
+#start-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* The GIF has a wide empty border, so enlarge the tree to fill the frame */
+  scale: 1.75;
+}
+#start-menu .start-right > button:not(#start-picture) {
+  position: relative;
+  flex-shrink: 0;
+  height: 35px;
+  padding: 0 8px;
+  background: none;
+  border-radius: 3px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+#start-menu
+  .start-right
+  > button:not(#start-picture):is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.1) 49%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  outline: 0;
+}
+/* Dividing lines above File and above Help */
+#start-menu .start-right > [aria-controls='file-menu'],
+#start-menu .start-right > #help-button {
+  margin-top: 7px;
+}
+.start-right > [aria-controls='file-menu']::before,
+.start-right > #help-button::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 5px;
+  right: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.42);
+}
+.start-right > button[aria-expanded]:not(#help-button)::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 9px;
+  border: solid transparent;
+  border-width: 4px 0 4px 4px;
+  border-left-color: #fff;
+}
+
+/* Bottom row */
+#start-search {
+  box-sizing: border-box;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0 24px 0 6px;
+  appearance: none;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232b5fa3'%3E%3Ccircle cx='10' cy='6' r='4' stroke-width='1.6'/%3E%3Cpath d='M7 9l-4.500 4.500' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E")
+    right 4px center/16px no-repeat;
+  border: 0;
+  border-radius: 1px;
+  outline: 0;
+  font: 12px/22px var(--font);
+  color: #1c1c1c;
+}
+#start-search::placeholder {
+  font-style: italic;
+  color: #5f5f5f;
+  opacity: 1;
+}
+#start-search::-webkit-search-cancel-button {
+  display: none;
+}
+.start-power {
+  display: flex;
+  width: 80px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+#start-menu .start-power button {
+  flex: 1;
+  padding: 0;
+  background:
+    var(--sign) center/16px no-repeat,
+    linear-gradient(
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0.2) 49%,
+      rgba(0, 0, 0, 0.35) 50%,
+      rgba(255, 255, 255, 0.12)
+    );
+  border-radius: 0 4px 4px 0;
+}
+#start-menu #start-off {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 2v5.500M4.800 4a5.300 5.300 0 1 0 6.400 0'/%3E%3C/svg%3E");
+  background:
+    var(--sign) center/16px no-repeat,
+    linear-gradient(#b7a58a, #8f7347 49%, #5f3d08 50%, #9a6a1c);
+  border-radius: 4px 0 0 4px;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.6);
+}
+#start-menu #start-designs {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4.500v7l4-3.500z' fill='%23fff'/%3E%3C/svg%3E");
+  flex: 0 0 26px;
+}
+.start-power button:is(:hover, :focus-visible) {
+  filter: brightness(1.3);
+  outline: 0;
+}
+@media (max-width: 420px) {
+  #start-menu:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) 127px;
+  }
+}
+
+/* [MENUS AND CREDITS] */
+.menu-panel {
+  top: auto;
+  bottom: calc(var(--bar) + 1px);
+  padding: 3px;
+  background: linear-gradient(90deg, #e9eff4 25px, #c9d3dc 25px 26px, #fff 26px 27px, #f4f6f8 27px);
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1px #8c97a1,
+    3px 3px 6px rgba(0, 0, 0, 0.45);
+}
+.background-upload,
+.background-preset {
+  padding: 0 24px 0 30px;
+  border-radius: 3px;
+  line-height: 22px;
+}
+.background-upload:hover,
+.background-preset:hover,
+.background-preset:focus-visible {
+  background: var(--pick);
+  box-shadow: inset 0 0 0 1px #a9d2f0;
+  color: #000;
+}
+.background-divider {
+  margin: 4px 0 0 28px;
+  padding: 3px 4px 0 3px;
+  color: #6d7a86;
+}
+.menu-panel .background-preset[aria-pressed='true']::before {
+  left: 11px;
+  color: #1b4f8f;
+}
+#credits-window {
+  top: auto;
+  bottom: calc(var(--bar) + 8px);
+}
+.credit-profile:hover {
+  background: var(--pick);
+  color: #000;
+}
+/* [WINDOWS - See-through glass frames] */
+.retro-window,
+#credits-window,
+.header-banner {
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 0;
+  border-radius: 7px;
+  box-shadow: var(--glass-edge);
+}
+.retro-window,
+#credits-window {
+  padding: 0 8px 8px;
+}
+.retro-window::after {
+  display: none;
+}
+.titlebar,
+#credits-window .titlebar {
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  align-items: stretch;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  line-height: 29px;
+}
+.titlebar-left,
+.sidebar-col .titlebar-left,
+#credits-window .titlebar-left {
+  margin: 0;
+  padding-left: 1px;
+  text-align: left;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.titlebar-controls {
+  order: 1;
+  gap: 0;
+  height: 18px;
+  margin: 1px -2px 0 0;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+.win-ctrl-btn,
+.credits-close {
+  flex-shrink: 0;
+  width: 27px;
+  height: 18px;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 0 0 1px var(--glass-line);
+}
+.win-ctrl-btn:nth-child(2) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 18'%3E%3Crect x='8.500' y='9.500' width='10' height='3' rx='.8' fill='%23fff' stroke='%23364754'/%3E%3C/svg%3E"),
+    linear-gradient(
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.28) 49%,
+      rgba(40, 70, 90, 0.36) 50%,
+      rgba(170, 210, 225, 0.4)
+    );
+  border-radius: 0 0 0 5px;
+}
+.win-ctrl-btn:nth-child(3) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 18'%3E%3Cpath d='M8.500 4.500h10v8h-10zm2.500 3h5v2.500h-5z' fill='%23fff' fill-rule='evenodd' stroke='%23364754' stroke-width='.9'/%3E%3C/svg%3E"),
+    linear-gradient(
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.28) 49%,
+      rgba(40, 70, 90, 0.36) 50%,
+      rgba(170, 210, 225, 0.4)
+    );
+}
+.win-ctrl-btn:nth-child(1) {
+  order: 1;
+}
+.win-ctrl-btn:nth-child(1),
+.credits-close {
+  width: 44px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 18'%3E%3Cpath d='m18 5.500 8 7m0-7-8 7' stroke='%234a1a14' stroke-width='4.200'/%3E%3Cpath d='m18.500 6 7 6m0-6-7 6' stroke='%23fff' stroke-width='2.300'/%3E%3C/svg%3E"),
+    linear-gradient(#eab3a5, #d5796a 49%, #b8311b 50%, #d9704c);
+  border-radius: 0 0 5px 0;
+}
+.credits-close {
+  order: 1;
+  margin: 1px -2px 0 0;
+  border-radius: 0 0 5px 5px;
+}
+button.win-ctrl-btn:hover,
+.credits-close:hover {
+  filter: brightness(1.15) drop-shadow(0 0 5px #7fdcff);
+}
+.credits-close:hover,
+button.snake-close:hover {
+  filter: brightness(1.15) drop-shadow(0 0 6px #ff7a5c);
+}
+/* The narrow status window needs the room for its title */
+@media (min-width: 721px) {
+  .sidebar-col .win-ctrl-btn {
+    width: 23px;
+    background-position: center;
+  }
+  .sidebar-col .win-ctrl-btn:nth-child(1) {
+    width: 32px;
+  }
+}
+.window-body,
+.credits-body {
+  background: #f3f6f9;
+  box-shadow:
+    0 0 0 1px var(--glass-line),
+    0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+.retro-window.is-minimized {
+  padding-bottom: 0;
+}
+.retro-window.is-minimized .titlebar {
+  border-radius: 0;
+}
+
+/* [SITE HEADER] */
+.site-logo-title {
+  color: #fff;
+  font-weight: 400;
+  text-shadow:
+    0 1px 3px #02141c,
+    0 0 14px rgba(0, 30, 45, 0.9);
+}
+.site-subtitle,
+.system-label {
+  color: #fff;
+  text-shadow: 0 1px 3px #02141c;
+}
+.banner-trees img {
+  filter: drop-shadow(0 1px 3px rgba(0, 20, 30, 0.8));
+}
+
+/* [CONTENT] */
+.inset-box,
+.changelog-scroll,
+.footer-buttons,
+.winamp-playlist {
+  border-color: #abb5bf;
+  box-shadow: none;
+}
+.inset-box h2[style] {
+  color: #003399 !important;
+  font-weight: 400 !important;
+}
+.changelog-entry:nth-child(even),
+.winamp-pl-item:nth-child(even) {
+  background: #f1f7fc;
+}
+.changelog-date {
+  background: linear-gradient(#5fa3d6, #3a7fb8 49%, #2a6ca5 50%, #3d8ac4);
+  border-radius: 3px;
+}
+.webring-box {
+  background: #eaf4fb;
+  border-color: #a9d2f0;
+  border-radius: 3px;
+}
+
+/* About Me's specs, as Command Prompt */
+.inset-terminal {
+  border-color: #6f7a84;
+  color: #c0c0c0;
+}
+
+/* [BUTTONS, LISTS AND SLIDERS] */
+.retro-btn,
+.link-btn {
+  border-color: #707070;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+.retro-btn:hover,
+.link-btn:hover {
+  background: var(--hover);
+  border-color: #3c7fb1;
+  filter: none;
+}
+.retro-btn.primary,
+.retro-btn[aria-pressed='true'],
+.retro-btn:active,
+.link-btn:active {
+  border-color: #2c628b;
+}
+.webamp-subnav .retro-btn {
+  border-color: #707070;
+  border-radius: 3px 0 0 3px;
+}
+.webamp-subnav .retro-btn + .retro-btn {
+  border-radius: 0 3px 3px 0;
+}
+.webamp-subnav .retro-btn[aria-current='page'] {
+  background: var(--aqua);
+  border-color: #2c628b;
+  box-shadow: inset 0 1px 2px rgba(0, 50, 90, 0.5);
+  color: #000;
+  text-shadow: none;
+}
+.winamp-pl-item:hover {
+  background: var(--pick);
+  color: #000;
+}
+.winamp-pl-item.active {
+  background: var(--selection);
+  box-shadow: inset 0 0 0 1px #84c1ea;
+  color: #000;
+  text-shadow: none;
+}
+input[type='range'] {
+  height: 4px;
+  background: #e7eaea;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #a3adb5;
+}
+input[type='range']::-webkit-slider-thumb {
+  width: 11px;
+  height: 19px;
+  background: var(--button);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0 1px #707070;
+}
+input[type='range']::-moz-range-thumb {
+  width: 11px;
+  height: 19px;
+  background: var(--button);
+  border: 0;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0 1px #707070;
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  background: var(--hover);
+}
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track:horizontal {
+  background: linear-gradient(90deg, #e3e3e3, #f0f0f0 40%, #f3f3f3);
+  box-shadow: none;
+}
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, #f5f5f5, #e9e9eb 49%, #d9dadc 50%, #c0c0c4);
+  border: 1px solid #979797;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #e3f4fc, #d6eefb 49%, #a9dbf6 50%, #8fcbea);
+  border-color: #3c7fb1;
+}

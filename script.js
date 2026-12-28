@@ -1028,16 +1028,57 @@ switchTab = function (id) {
     logo.setAttribute('aria-pressed', 'true');
     frame = requestAnimationFrame(draw);
   }
-  logo.addEventListener('click', toggle);
+  // In Vista Design the logo is the Start button, and the Start menu's picture does this instead.
+  const picture = document.getElementById('start-picture');
+  picture.querySelector('img').src = document.querySelector('.banner-trees img').src;
+  picture.addEventListener('click', toggle);
+  function press() {
+    if (window.currentDesign() === 'vista') window.toggleStartMenu();
+    else toggle();
+  }
+  logo.addEventListener('click', press);
   logo.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      toggle();
+      press();
     }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') clear();
   });
+})();
+
+/* [WEBAMP - Keep each player's own skin] */
+// Webamp puts its styles in <head>, where they reach both players and the newest ones win.
+// So only the styles of the player that's on screen stay on.
+(function () {
+  const playerFor = { 'tab-home': 'homePlayer', 'tab-milkdrop': 'ogPlayer' };
+
+  function showSkin() {
+    const player = window[playerFor[document.querySelector('.tab-panel.active')?.id]];
+    if (!player) return;
+    const image = player.store.getState().display.skinImages?.MAIN_WINDOW_BACKGROUND;
+    let classicFound = false;
+    document.querySelectorAll('head > style').forEach((style) => {
+      if (!style.textContent.startsWith('#webamp ')) return;
+      let isOn;
+      if (style.id === 'webamp-skin') {
+        isOn = Boolean(image) && style.textContent.includes(image);
+      } else {
+        // The classic skin sits under every other skin, and each player adds the same copy.
+        isOn = !classicFound;
+        classicFound = true;
+      }
+      style.media = isOn ? 'all' : 'not all';
+    });
+  }
+
+  const showTab = switchTab;
+  switchTab = function (id) {
+    showTab(id);
+    showSkin();
+  };
+  new MutationObserver(showSkin).observe(document.head, { childList: true, subtree: true });
 })();
 
 /* [WEBAMP - Secret skin picker] */
@@ -1086,6 +1127,7 @@ switchTab = function (id) {
   // Wallpapers stored as files. To add one, put it here and add a button in index.html.
   wallpapers.forest = new URL('files/wallpapers/dark-forest.jpg', document.baseURI).href;
   wallpapers.fuji = new URL('files/wallpapers/mount-fuji.jpg', document.baseURI).href;
+  wallpapers.vista = new URL('files/wallpapers/vista.jpg', document.baseURI).href;
   wallpapers.ubuntu = new URL('files/wallpapers/ubuntu.jpg', document.baseURI).href;
   wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
   wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
@@ -1093,7 +1135,7 @@ switchTab = function (id) {
   let applied = null;
   button.addEventListener('click', () => {
     const open = panel.classList.toggle('closed') === false;
-    panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
+    window.placeMenu(button, panel);
     button.setAttribute('aria-expanded', String(open));
   });
   // The OG design tints itself to match the wallpaper you pick.
@@ -1155,10 +1197,11 @@ switchTab = function (id) {
 
   // Remember the choice. Presets are saved by name in localStorage. Pictures from the
   // visitor's device are too big for that (or a cookie), so they go in IndexedDB.
-  // The Linux design keeps its own choice, so it starts out with its own wallpaper.
-  const defaults = { mac: 'aurora', og: 'liminal', linux: 'ubuntu' };
-  const storageKey = () => (window.currentDesign() === 'linux' ? 'wallpaper-linux' : 'wallpaper');
-  const pictureKey = () => (window.currentDesign() === 'linux' ? 'linux' : 'current');
+  // The Linux and Vista designs keep their own choice (see wallpaperKey in index.html), so
+  // they start out with their own wallpaper.
+  const defaults = { mac: 'aurora', og: 'liminal', linux: 'ubuntu', vista: 'vista' };
+  const storageKey = window.wallpaperKey;
+  const pictureKey = () => storageKey().split('-')[1] || 'current';
   function remember(name, key = storageKey()) {
     try {
       if (name) localStorage.setItem(key, name);
@@ -1272,9 +1315,9 @@ switchTab = function (id) {
   function tick() {
     const wide = innerWidth > 560;
     const design = window.currentDesign();
-    const showDate = wide && design !== 'mac';
+    const showDate = wide && ['og', 'linux'].includes(design);
     const text = new Date().toLocaleString('en-US', {
-      weekday: wide && design !== 'linux' ? 'short' : undefined,
+      weekday: wide && ['mac', 'og'].includes(design) ? 'short' : undefined,
       month: showDate ? 'short' : undefined,
       day: showDate ? 'numeric' : undefined,
       hour: 'numeric',
@@ -1327,6 +1370,25 @@ switchTab = function (id) {
   update();
 })();
 
+/* [MENU BAR - Where a menu opens: under its button, or beside the Start menu in Vista Design] */
+window.placeMenu = function (button, panel) {
+  const start = document.getElementById('start-menu');
+  if (!start.contains(button)) {
+    panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
+    panel.style.bottom = '';
+    return;
+  }
+  const lowest = window.barSpace().bottom + 2;
+  const highest = innerHeight - panel.offsetHeight - 6;
+  const beside = innerHeight - button.getBoundingClientRect().bottom;
+  const left = Math.min(
+    start.getBoundingClientRect().right - 6,
+    innerWidth - panel.offsetWidth - 6,
+  );
+  panel.style.left = left + 'px';
+  panel.style.bottom = Math.max(lowest, Math.min(beside, highest)) + 'px';
+};
+
 /* [MENU BAR - Open and close the File, Edit and Window menus] */
 (function () {
   const buttons = [...document.querySelectorAll('.menu-button')];
@@ -1338,9 +1400,7 @@ switchTab = function (id) {
     const panel = panelFor(button);
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
-    if (open) {
-      panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
-    }
+    if (open) window.placeMenu(button, panel);
   }
   function closeAll() {
     buttons.forEach((button) => setOpen(button, false));
@@ -1363,10 +1423,132 @@ switchTab = function (id) {
   document.getElementById('help-button').addEventListener('click', closeAll);
   document.getElementById('skin-file').addEventListener('change', closeAll);
   document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.menubar, .menu-panel, #background-picker')) closeAll();
+    if (!e.target.closest('.menubar, #start-menu, .menu-panel, #background-picker')) closeAll();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAll();
+  });
+})();
+
+/* [START MENU - Vista Design's menu, opened with the logo] */
+(function () {
+  const menu = document.getElementById('start-menu');
+  const logo = document.querySelector('.menubar .logo');
+  const status = document.querySelector('.menubar-status');
+  const rightSide = menu.querySelector('.start-right');
+  const pinned = document.getElementById('start-pinned');
+  const results = document.getElementById('start-results');
+  const allButton = document.getElementById('start-all');
+  const search = document.getElementById('start-search');
+  // File, Edit, View, Window and Help
+  const menuButtons = [...document.querySelectorAll('.menubar > button')];
+  let showingAll = false;
+
+  function setOpen(open) {
+    if (menu.hidden === !open) return;
+    menu.hidden = !open;
+    if (window.currentDesign() === 'vista') logo.setAttribute('aria-expanded', String(open));
+    if (open) {
+      search.value = '';
+      showingAll = false;
+      showList();
+    }
+  }
+  window.toggleStartMenu = () => setOpen(menu.hidden);
+
+  // Everything the site can do, for All Programs and the search box.
+  function programs() {
+    const pages = [...document.querySelectorAll('.nav-btn')].map((el) => [el.dataset.label, el]);
+    const actions = [
+      ...document.querySelectorAll(
+        '.menu-panel .background-upload, .menu-panel .background-preset',
+      ),
+    ]
+      .filter((el) => !el.disabled)
+      .map((el) => {
+        const name = el.textContent.trim();
+        return [el.dataset.wallpaper ? `Wallpaper: ${name}` : name, el];
+      });
+    return [...pages, ...actions];
+  }
+  function showList() {
+    const words = search.value.trim().toLowerCase();
+    const showResults = showingAll || words !== '';
+    pinned.hidden = showResults;
+    results.hidden = !showResults;
+    allButton.textContent = showResults ? 'Back' : 'All Programs';
+    allButton.classList.toggle('is-back', showResults);
+    if (!showResults) return;
+    const found = programs().filter(([name]) => name.toLowerCase().includes(words));
+    results.replaceChildren(
+      ...found.map(([name, target]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'start-item';
+        item.textContent = name;
+        item.addEventListener('click', () => {
+          setOpen(false);
+          target.click();
+        });
+        return item;
+      }),
+    );
+    if (!found.length) results.textContent = 'No items match your search.';
+  }
+
+  allButton.addEventListener('click', () => {
+    showingAll = results.hidden;
+    search.value = '';
+    showList();
+  });
+  search.addEventListener('input', showList);
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !results.hidden) results.querySelector('button')?.click();
+  });
+  menu.querySelectorAll('[data-start-tab]').forEach((item) => {
+    item.addEventListener('click', () => {
+      setOpen(false);
+      document.querySelector(`.nav-btn[data-tab="${item.dataset.startTab}"]`).click();
+    });
+  });
+  menu.querySelectorAll('[data-start-click]').forEach((item) => {
+    item.addEventListener('click', () => {
+      setOpen(false);
+      document.getElementById(item.dataset.startClick).click();
+    });
+  });
+  document.getElementById('start-off').addEventListener('click', () => {
+    document.getElementById('vista-design').click();
+  });
+  document.getElementById('start-designs').addEventListener('click', () => {
+    document.getElementById('view-menu-button').click();
+  });
+
+  // Picking something in a menu, or opening the credits, closes the Start menu too.
+  document.querySelectorAll('.menu-panel').forEach((panel) => {
+    panel.addEventListener('click', (e) => {
+      if (e.target.closest('button, label')) setOpen(false);
+    });
+  });
+  document.getElementById('help-button').addEventListener('click', () => setOpen(false));
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.menubar .logo, #start-menu, .menu-panel')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    setOpen(false);
+    logo.focus();
+  });
+
+  // The File–Help buttons live in the Start menu in Vista Design, and in the menu bar otherwise.
+  addEventListener('designchange', () => {
+    const vista = window.currentDesign() === 'vista';
+    setOpen(false);
+    if (vista) rightSide.append(...menuButtons);
+    else menuButtons.forEach((button) => status.before(button));
+    logo.setAttribute('aria-label', vista ? 'Start' : 'Toggle face effect');
+    if (vista) logo.setAttribute('aria-expanded', 'false');
+    else logo.removeAttribute('aria-expanded');
   });
 })();
 
@@ -1423,6 +1605,8 @@ switchTab = function (id) {
   const MATTER_URL = 'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js';
   const STEP = 1000 / 60;
   const WALL = 400;
+  // Windows land on top of the Vista taskbar.
+  const floorY = () => innerHeight - window.barSpace().bottom + WALL / 2;
   const root = document.documentElement;
   const knockButton = document.getElementById('knock-over');
   const cleanButton = document.getElementById('clean-up');
@@ -1554,7 +1738,7 @@ switchTab = function (id) {
     const { Bodies, Composite, Engine } = Matter;
     engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
     const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: 0.6 });
-    floor = wall(innerWidth / 2, innerHeight + WALL / 2, innerWidth * 3, WALL);
+    floor = wall(innerWidth / 2, floorY(), innerWidth * 3, WALL);
     Composite.add(engine.world, [
       floor,
       wall(-WALL / 2, 0, WALL, innerHeight * 10),
@@ -1640,26 +1824,30 @@ switchTab = function (id) {
   window.addEventListener('resize', () => {
     if (state !== 'fallen') return;
     if (innerWidth !== startWidth) cleanUp();
-    else Matter.Body.setPosition(floor, { x: innerWidth / 2, y: innerHeight + WALL / 2 });
+    else Matter.Body.setPosition(floor, { x: innerWidth / 2, y: floorY() });
   });
 
   knockButton.addEventListener('click', knockOver);
   cleanButton.addEventListener('click', cleanUp);
 })();
 
-/* [VIEW MENU - Switch between the Mac OS X look, the OG design and the Linux design] */
+/* [VIEW MENU - Switch between the Mac OS X look and the other designs] */
 (function () {
   const STORAGE_KEY = 'design';
   const root = document.documentElement;
   const macStyles = document.getElementById('mac-styles');
   // Each design's stylesheet, menu button and starting wallpaper. Mac OS X is what you get
-  // with neither button on. The OG design replaces style.css; the Linux design sits on top of it.
+  // with no button on. The OG design replaces style.css; the others sit on top of it.
   const designs = {
     mac: { wallpaper: 'files/wallpapers/aurora.jpg' },
     og: { wallpaper: 'files/liminal_bg.jpg', button: document.getElementById('og-design') },
     linux: {
       wallpaper: 'files/wallpapers/ubuntu.jpg',
       button: document.getElementById('linux-design'),
+    },
+    vista: {
+      wallpaper: 'files/wallpapers/vista.jpg',
+      button: document.getElementById('vista-design'),
     },
   };
   const others = Object.keys(designs).filter((name) => name !== 'mac');
@@ -1720,6 +1908,12 @@ switchTab = function (id) {
   addEventListener('defaultwallpaper', showDefaultWallpaper);
   show(window.currentDesign());
 })();
+
+/* [SCREEN EDGES - Space taken by the bars at the top and bottom] */
+window.barSpace = function () {
+  if (window.currentDesign() !== 'vista') return { top: 28, bottom: 0 };
+  return { top: 0, bottom: document.querySelector('.menubar').offsetHeight };
+};
 
 /* [WINDOW MENU - Snake, played with the site's 88x31 buttons] */
 (function () {
@@ -1846,8 +2040,9 @@ switchTab = function (id) {
     moveTo(win.offsetLeft, win.offsetTop);
   }
   function moveTo(left, top) {
+    const bars = window.barSpace();
     win.style.left = Math.max(0, Math.min(left, innerWidth - win.offsetWidth)) + 'px';
-    win.style.top = Math.max(28, Math.min(top, innerHeight - 40)) + 'px';
+    win.style.top = Math.max(bars.top, Math.min(top, innerHeight - bars.bottom - 40)) + 'px';
   }
 
   /* Game */
@@ -1955,7 +2150,11 @@ switchTab = function (id) {
     if (state === 'closed') {
       win.hidden = false;
       newGame();
-      moveTo((innerWidth - win.offsetWidth) / 2, (innerHeight + 28 - win.offsetHeight) / 2);
+      const bars = window.barSpace();
+      moveTo(
+        (innerWidth - win.offsetWidth) / 2,
+        (innerHeight + bars.top - bars.bottom - win.offsetHeight) / 2,
+      );
     }
     win.focus({ preventScroll: true });
   }

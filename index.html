@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <!-- Keep these above the last script here: it changes how later relative paths resolve.
          After editing a CSS or JS file, raise its ?v= number so visitors get the new one. -->
-    <link rel="stylesheet" href="style.css?v=3" id="mac-styles" />
-    <script src="script.js?v=3" defer></script>
+    <link rel="stylesheet" href="style.css?v=4" id="mac-styles" />
+    <script src="script.js?v=4" defer></script>
     <script>
       // The other looks' stylesheets. Only loaded for visitors who pick one in the View menu.
       const designStyles = {
-        og: new URL('og-design.css?v=3', document.baseURI).href,
-        linux: new URL('linux-design.css?v=3', document.baseURI).href,
+        og: new URL('og-design.css?v=4', document.baseURI).href,
+        linux: new URL('linux-design.css?v=4', document.baseURI).href,
+        vista: new URL('vista-design.css?v=4', document.baseURI).href,
       };
       window.addDesignStyles = (design, media) => {
         const link = document.createElement('link');
@@ -26,6 +27,11 @@
         Object.keys(designStyles).find((design) =>
           document.documentElement.classList.contains(design + '-design'),
         ) || 'mac';
+      // Where the chosen wallpaper is saved. Linux and Vista each remember their own.
+      window.wallpaperKey = () => {
+        const design = window.currentDesign();
+        return ['linux', 'vista'].includes(design) ? 'wallpaper-' + design : 'wallpaper';
+      };
       try {
         const design = localStorage.getItem('design');
         if (Object.hasOwn(designStyles, design)) {
@@ -34,7 +40,7 @@
           window.addDesignStyles(design, 'all');
         }
         // Don't flash the default wallpaper while script.js loads the visitor's own choice.
-        if (localStorage.getItem(design === 'linux' ? 'wallpaper-linux' : 'wallpaper')) {
+        if (localStorage.getItem(window.wallpaperKey())) {
           document.documentElement.style.setProperty('--page-bg-image', 'none');
         }
       } catch {
@@ -276,6 +282,11 @@
                   📌 Site Updates &amp; Changelog:
                 </div>
                 <div class="changelog-scroll">
+                  <div class="changelog-entry">
+                    <span class="changelog-date">12/28/2026</span>
+                    <strong> Vista Design:</strong> Pick it in the View menu for dark glass windows,
+                    a taskbar and a Start menu that holds File, Edit, View, Window and Help.
+                  </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
                     <strong> Linux Design:</strong> Turn the site into an Ubuntu desktop from the View
@@ -976,6 +987,48 @@
     <canvas id="face-swarm" aria-hidden="true"></canvas>
     <div id="dream-captions" aria-hidden="true"></div>
 
+    <!-- [START MENU - Vista Design only. script.js puts the File–Help buttons in it] -->
+    <div id="start-menu" role="dialog" aria-label="Start menu" hidden>
+      <div class="start-left">
+        <div class="start-list" id="start-pinned">
+          <button type="button" class="start-item" data-start-tab="home"
+            ><b>Home</b><small>Zaryan's homepage</small></button
+          >
+          <button type="button" class="start-item" data-start-tab="milkdrop"
+            ><b>MilkDrop Deck</b><small>Music visualizer</small></button
+          >
+          <hr />
+          <button type="button" class="start-item" data-start-tab="about">About Me</button>
+          <button type="button" class="start-item" data-start-tab="links">Cool Links</button>
+          <button type="button" class="start-item" data-start-click="open-snake">88x31 Snake</button>
+          <button type="button" class="start-item" data-start-click="knock-over">Knock Over</button>
+        </div>
+        <div class="start-list" id="start-results" hidden></div>
+        <button type="button" id="start-all">All Programs</button>
+      </div>
+      <div class="start-right">
+        <button type="button" id="start-picture" aria-label="Toggle face effect"
+          ><img alt=""
+        /></button>
+        <button type="button" class="start-name" data-start-tab="about">Zaryan</button>
+      </div>
+      <input type="search" id="start-search" placeholder="Start Search" aria-label="Start Search" />
+      <div class="start-power"
+        ><button
+          type="button"
+          id="start-off"
+          aria-label="Turn off Vista Design"
+          title="Turn off Vista Design"
+        ></button
+        ><button
+          type="button"
+          id="start-designs"
+          aria-label="Other designs"
+          title="Other designs"
+        ></button
+      ></div>
+    </div>
+
     <!-- [MENUS - File, Edit and Window] -->
     <div id="file-menu" class="menu-panel" aria-label="File" hidden>
       <label class="background-upload"
@@ -1014,12 +1067,16 @@
         >Mount Fuji</button
       >
       <button type="button" class="background-preset" data-wallpaper="ubuntu">Ubuntu</button>
+      <button type="button" class="background-preset" data-wallpaper="vista">Vista</button>
       <div class="background-divider">Design</div>
       <button type="button" class="background-preset" id="og-design" aria-pressed="false"
         >OG Design</button
       >
       <button type="button" class="background-preset" id="linux-design" aria-pressed="false"
         >Linux Design</button
+      >
+      <button type="button" class="background-preset" id="vista-design" aria-pressed="false"
+        >Vista Design</button
       >
     </div>
   </body>
