@@ -1369,15 +1369,13 @@ button.minimize-btn:focus-visible {
 }
 #webamp-stage {
   position: relative;
-  width: 974px;
-  height: 372px;
+  width: 725px;
+  height: 464px;
   transform-origin: top left;
 }
-#webamp-host {
-  overflow: hidden;
-}
+/* Thin side padding leaves room for the player at its full 725px width. */
 #tab-milkdrop:has(#webamp-host) .window-body {
-  padding: 12px;
+  padding: 14px 3px;
 }
 #tab-milkdrop:has(#webamp-host) #webamp-status:empty {
   display: none;
@@ -1511,12 +1509,14 @@ button.minimize-btn:focus-visible {
   align-items: center;
   justify-content: center;
 }
+/* The tree only fills the middle 58% of its image, so enlarge it to span the header. */
 .header-banner .banner-trees img {
   height: 100%;
   width: auto;
   max-width: none;
+  max-height: none;
   object-fit: contain;
-  transform: scale(1.55);
+  transform: scale(1.5);
 }
 .header-banner .brand-copy {
   position: relative;
@@ -1591,14 +1591,6 @@ button.minimize-btn:focus-visible {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1) rotate(var(--angle));
   }
-}
-
-#webamp-host {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16/9;
-  max-height: 56vh;
-  margin-inline: auto;
 }
 
 /* [EASTER EGG - Dream captions] */

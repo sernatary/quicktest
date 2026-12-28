@@ -440,13 +440,15 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
 (function () {
   const host = document.getElementById('webamp-host');
   const stage = document.getElementById('webamp-stage');
+  // Winamp's real pixel size. Shrink evenly on small screens, never stretch.
+  const WIDTH = 725;
+  const HEIGHT = 464;
   function fitWebamp() {
-    const width = host.clientWidth,
-      height = host.clientHeight;
-    if (!width || !height) return;
-    stage.style.width = '974px';
-    stage.style.zoom = '';
-    stage.style.transform = 'scale(' + width / 974 + ',' + height / 372 + ')';
+    if (!host.clientWidth) return;
+    const scale = Math.min(1, host.clientWidth / WIDTH);
+    stage.style.transform = 'scale(' + scale + ')';
+    stage.style.marginLeft = Math.floor((host.clientWidth - WIDTH * scale) / 2) + 'px';
+    host.style.height = HEIGHT * scale + 'px';
   }
   new ResizeObserver(fitWebamp).observe(host);
   fitWebamp();
@@ -492,7 +494,7 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
           playlist: { position: { left: 0, top: 232 } },
           milkdrop: {
             position: { left: 275, top: 0 },
-            size: { extraWidth: 16, extraHeight: 11 },
+            size: { extraWidth: 7, extraHeight: 12 },
           },
         },
         __butterchurnOptions: {
@@ -512,16 +514,16 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
       // Webamp centers its default windows during renderInto. Apply the
       // requested layout after rendering so the centering cannot override it.
       const store = player.store;
-      store.dispatch({ type: 'WINDOW_SIZE_CHANGED', windowId: 'playlist', size: [0, 0] });
-      store.dispatch({ type: 'WINDOW_SIZE_CHANGED', windowId: 'milkdrop', size: [16, 8] });
+      store.dispatch({ type: 'WINDOW_SIZE_CHANGED', windowId: 'playlist', size: [0, 4] });
+      store.dispatch({ type: 'WINDOW_SIZE_CHANGED', windowId: 'milkdrop', size: [7, 12] });
       store.dispatch({
         type: 'UPDATE_WINDOW_POSITIONS',
         absolute: true,
         positions: {
-          main: { x: 12, y: 12 },
-          equalizer: { x: 12, y: 128 },
-          playlist: { x: 12, y: 244 },
-          milkdrop: { x: 287, y: 12 },
+          main: { x: 0, y: 0 },
+          equalizer: { x: 0, y: 116 },
+          playlist: { x: 0, y: 232 },
+          milkdrop: { x: 275, y: 0 },
         },
       });
       status.textContent = '';
@@ -890,10 +892,15 @@ switchTab = function (id) {
   const status = document.getElementById('home-webamp-status');
   const host = document.getElementById('home-webamp-host'),
     stage = document.getElementById('home-webamp-stage');
+  // Real pixel size. The playlist grows in 25px steps, like Winamp's own, to fill wide windows.
+  const extraWidth = Math.min(8, Math.max(0, Math.floor((host.clientWidth - 550) / 25)));
+  const width = 550 + extraWidth * 25;
+  stage.style.width = width + 'px';
   function fit() {
-    const scale = Math.min(1.5, host.clientWidth / 550);
+    if (!host.clientWidth) return;
+    const scale = Math.min(1, host.clientWidth / width);
     stage.style.transform = 'scale(' + scale + ')';
-    stage.style.marginLeft = Math.max(0, (host.clientWidth - 550 * scale) / 2) + 'px';
+    stage.style.marginLeft = Math.floor((host.clientWidth - width * scale) / 2) + 'px';
     host.style.height = 232 * scale + 'px';
   }
   new ResizeObserver(fit).observe(host);
@@ -929,7 +936,7 @@ switchTab = function (id) {
           equalizer: { position: { left: 0, top: 116 } },
           playlist: {
             position: { left: 275, top: 0 },
-            size: { extraWidth: 0, extraHeight: 4 },
+            size: { extraWidth, extraHeight: 4 },
           },
         },
       });
