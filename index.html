@@ -32,9 +32,12 @@
           <path
             d="M16.4 12.6c0-2.2 1.800-3.200 1.900-3.300-1-1.500-2.600-1.700-3.200-1.700-1.400-.1-2.700.8-3.400.8s-1.800-.8-3-.8C6.900 7.700 5.400 8.600 4.600 10c-1.700 2.900-.4 7.200 1.200 9.600.8 1.100 1.700 2.400 2.900 2.400 1.200 0 1.600-.8 3-.8s1.800.8 3 .7c1.300 0 2.100-1.200 2.800-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.400-.9-2.400-3.800zM14.100 5.600c.6-.8 1.100-1.800.9-2.900-.9 0-2 .6-2.700 1.400-.6.700-1.100 1.800-1 2.800 1 .1 2.100-.5 2.800-1.300z"
           /></svg></b
-      ><span>File</span><span>Edit</span
+      ><button type="button" class="menu-button" aria-expanded="false" aria-controls="file-menu"
+        >File</button
+      ><span>Edit</span
       ><button type="button" id="view-menu-button" aria-expanded="false">View</button
-      ><span>Window</span
+      ><button type="button" class="menu-button" aria-expanded="false" aria-controls="window-menu"
+        >Window</button
       ><button type="button" id="help-button" aria-expanded="false" aria-controls="credits-window"
         >Help</button
       ><i id="clock"></i
@@ -824,6 +827,18 @@
 
     <canvas id="face-swarm" aria-hidden="true"></canvas>
     <div id="dream-captions" aria-hidden="true"></div>
+
+    <!-- [MENUS - File and Window] -->
+    <div id="file-menu" class="menu-panel" aria-label="File" hidden>
+      <label class="background-upload"
+        >Open Skin…<input type="file" id="skin-file" accept=".wsz,.zip" hidden
+      /></label>
+      <button type="button" class="background-preset" id="skin-default">Default Skin</button>
+    </div>
+    <div id="window-menu" class="menu-panel" aria-label="Window" hidden>
+      <button type="button" class="background-preset" id="knock-over">Knock Over</button>
+      <button type="button" class="background-preset" id="clean-up" disabled>Clean Up</button>
+    </div>
 
     <div id="background-picker" class="closed" aria-label="Background options">
       <label class="background-upload"

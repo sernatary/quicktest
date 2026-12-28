@@ -1673,6 +1673,7 @@ button.minimize-btn:focus-visible {
 .header-banner {
   background: rgba(24, 25, 34, 0.76);
 }
+.menu-button,
 #view-menu-button {
   font: inherit;
   color: var(--dim);
@@ -1682,6 +1683,8 @@ button.minimize-btn:focus-visible {
   padding: 3px 8px;
   cursor: pointer;
 }
+.menu-button:hover,
+.menu-button[aria-expanded='true'],
 #view-menu-button:hover,
 #view-menu-button[aria-expanded='true'] {
   background: rgba(255, 255, 255, 0.14);
@@ -1740,6 +1743,58 @@ button.minimize-btn:focus-visible {
 #background-picker.closed {
   padding-top: 0;
   padding-bottom: 0;
+}
+/* [FILE AND WINDOW MENUS] */
+.menu-panel {
+  position: fixed;
+  z-index: 90;
+  top: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 190px;
+  padding: 10px;
+  background: rgba(24, 25, 34, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.menu-panel[hidden] {
+  display: none;
+}
+.background-preset:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+/* [KNOCK OVER - Windows falling into a pile] */
+html.knocked-over {
+  overflow: hidden;
+}
+.knocked {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(32, 32, 42, 0.96) !important;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.knocked * {
+  pointer-events: none !important;
+}
+.knocked.held {
+  cursor: grabbing;
+}
+.knocked.returning {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  pointer-events: none;
+}
+.knocked-badge {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
 }
 .background-upload,
 .background-preset {

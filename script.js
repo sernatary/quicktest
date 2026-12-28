@@ -508,6 +508,7 @@ document.querySelectorAll('.minimize-btn').forEach((button) => {
       });
       window.ogPlayer = player;
       await player.renderInto(document.getElementById('webamp-stage'));
+        if (window.openedSkinUrl) player.setSkinFromUrl(window.openedSkinUrl);
       // Webamp centers its default windows during renderInto. Apply the
       // requested layout after rendering so the centering cannot override it.
       const store = player.store;
@@ -945,6 +946,7 @@ switchTab = function (id) {
       });
       window.homePlayer = player;
       await player.renderInto(document.getElementById('home-webamp-stage'));
+        if (window.openedSkinUrl) player.setSkinFromUrl(window.openedSkinUrl);
     } catch (e) {
       status.textContent = 'Could not load the homepage player. Check your connection and reload.';
     }
@@ -1145,4 +1147,322 @@ switchTab = function (id) {
     blobUrl = URL.createObjectURL(f);
     apply(blobUrl);
   };
+})();
+
+/* [MENU BAR - Open and close the File and Window menus] */
+(function () {
+  const buttons = [...document.querySelectorAll('.menu-button')];
+  const panelFor = (button) => document.getElementById(button.getAttribute('aria-controls'));
+  const viewButton = document.getElementById('view-menu-button');
+  const viewPanel = document.getElementById('background-picker');
+
+  function setOpen(button, open) {
+    const panel = panelFor(button);
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) {
+      panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
+    }
+  }
+  function closeAll() {
+    buttons.forEach((button) => setOpen(button, false));
+    viewPanel.classList.add('closed');
+    viewButton.setAttribute('aria-expanded', 'false');
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = panelFor(button).hidden;
+      closeAll();
+      setOpen(button, open);
+    });
+    // Picking anything in a menu closes it.
+    panelFor(button).addEventListener('click', (e) => {
+      if (e.target.closest('button')) closeAll();
+    });
+  });
+  viewButton.addEventListener('click', () => buttons.forEach((b) => setOpen(b, false)));
+  document.getElementById('skin-file').addEventListener('change', closeAll);
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.menubar, .menu-panel, #background-picker')) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+})();
+
+/* [FILE MENU - Load a Winamp skin from the visitor's device] */
+(function () {
+  const input = document.getElementById('skin-file');
+  const players = () => [window.homePlayer, window.ogPlayer].filter(Boolean);
+
+  // Skins only show on the two Webamp pages, so go to one if we're elsewhere.
+  function showPlayer() {
+    let tab = document.querySelector('.tab-panel.active').id;
+    if (tab !== 'tab-home' && tab !== 'tab-milkdrop') {
+      switchTab('home');
+      tab = 'tab-home';
+    }
+    const id = tab === 'tab-home' ? 'home-webamp-host' : 'webamp-host';
+    if (!document.documentElement.classList.contains('knocked-over')) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  function setStatus(text) {
+    document.getElementById('home-webamp-status').textContent = text;
+    document.getElementById('webamp-status').textContent = text;
+  }
+
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    showPlayer();
+    // Winamp skins are zip files, which always start with "PK".
+    const [p, k] = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    if (p !== 0x50 || k !== 0x4b) {
+      setStatus(`"${file.name}" isn't a Winamp skin. Pick a .wsz file.`);
+      return;
+    }
+    setStatus('');
+    if (window.openedSkinUrl) URL.revokeObjectURL(window.openedSkinUrl);
+    window.openedSkinUrl = URL.createObjectURL(file);
+    players().forEach((player) => player.setSkinFromUrl(window.openedSkinUrl));
+  });
+
+  document.getElementById('skin-default').addEventListener('click', () => {
+    showPlayer();
+    setStatus('');
+    window.openedSkinUrl = null;
+    players().forEach((player) => player.store.dispatch({ type: 'LOAD_DEFAULT_SKIN' }));
+  });
+})();
+
+/* [WINDOW MENU - Knock every window into a pile, then clean up] */
+(function () {
+  const MATTER_URL = 'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js';
+  const STEP = 1000 / 60;
+  const WALL = 400;
+  const root = document.documentElement;
+  const knockButton = document.getElementById('knock-over');
+  const cleanButton = document.getElementById('clean-up');
+
+  let state = 'idle'; // idle, loading, fallen, returning
+  let engine, floor, items, held, frame, startWidth;
+
+  const loadMatter = () =>
+    new Promise((resolve, reject) => {
+      if (window.Matter) return resolve();
+      const script = document.createElement('script');
+      script.src = MATTER_URL;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Could not load the physics engine.'));
+      document.head.appendChild(script);
+    });
+
+  function setState(next) {
+    state = next;
+    knockButton.disabled = next !== 'idle';
+    cleanButton.disabled = next !== 'fallen';
+  }
+
+  // Copies of the 88x31 buttons, so they can fall out of their window.
+  function spillBadges() {
+    const limit = innerWidth < 700 ? 35 : 100;
+    return [...document.querySelectorAll('#button-wall img')]
+      .filter((img) => img.offsetWidth)
+      .slice(0, limit)
+      .map((img) => {
+        const rect = img.getBoundingClientRect();
+        const copy = new Image(rect.width, rect.height);
+        copy.src = img.currentSrc || img.src;
+        copy.alt = '';
+        copy.draggable = false;
+        copy.className = 'knocked knocked-badge';
+        copy.style.left = rect.left + 'px';
+        copy.style.top = rect.top + 'px';
+        copy.style.width = rect.width + 'px';
+        copy.style.height = rect.height + 'px';
+        document.body.appendChild(copy);
+        img.style.visibility = 'hidden';
+        return { el: copy, original: img };
+      });
+  }
+
+  function makeItem({ el, original }) {
+    const { Bodies, Body } = Matter;
+    const rect = el.getBoundingClientRect();
+    // Shrink big windows so the whole pile fits on screen.
+    const fit = innerWidth < 700 ? 0.6 : 0.38;
+    const scale = Math.min(1, (innerWidth * fit) / rect.width, (innerHeight * 0.36) / rect.height);
+    const w = rect.width * scale;
+    const h = rect.height * scale;
+    const homeX = rect.left + rect.width / 2;
+    const homeY = rect.top + rect.height / 2;
+    let x = homeX;
+    let y = homeY;
+    // Anything scrolled out of view drops in from above instead.
+    if (homeY < 0 || homeY > innerHeight) {
+      x = w / 2 + Math.random() * Math.max(0, innerWidth - w);
+      y = -h - Math.random() * innerHeight * (original ? 1.5 : 0.5);
+    }
+    const body = Bodies.rectangle(x, y, w, h, {
+      restitution: 0.25,
+      friction: 0.4,
+      frictionAir: 0.008,
+      density: 0.001,
+    });
+    Body.setVelocity(body, { x: 4 + Math.random() * 8, y: -Math.random() * 6 });
+    Body.setAngularVelocity(body, (Math.random() - 0.35) * 0.08);
+    return { el, original, body, homeX, homeY, scale };
+  }
+
+  function draw(progress) {
+    items.forEach(({ el, body, homeX, homeY, scale }) => {
+      const s = 1 + (scale - 1) * progress;
+      const dx = body.position.x - homeX;
+      const dy = body.position.y - homeY;
+      el.style.transform = `translate(${dx}px, ${dy}px) rotate(${body.angle}rad) scale(${s})`;
+    });
+  }
+
+  function run() {
+    const started = performance.now();
+    let last = started;
+    let owed = 0;
+    const tick = (now) => {
+      frame = requestAnimationFrame(tick);
+      owed = Math.min(owed + now - last, STEP * 4);
+      last = now;
+      while (owed >= STEP) {
+        Matter.Engine.update(engine, STEP);
+        owed -= STEP;
+      }
+      items.forEach(({ body }) => {
+        const { x, y } = body.position;
+        // Bring back anything thrown hard enough to escape.
+        if (x < -WALL || x > innerWidth + WALL || y > innerHeight + WALL) {
+          Matter.Body.setPosition(body, { x: innerWidth / 2, y: -200 });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+        }
+      });
+      draw(Math.min(1, Math.max(0, now - started) / 350));
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  async function knockOver() {
+    if (state !== 'idle') return;
+    setState('loading');
+    try {
+      await loadMatter();
+    } catch (error) {
+      setState('idle');
+      alert(error.message + ' Check your connection and try again.');
+      return;
+    }
+    root.classList.add('knocked-over');
+    startWidth = innerWidth;
+
+    const windows = [
+      ...document.querySelectorAll('.header-banner, .marquee-bar, .retro-window'),
+    ].filter((el) => el.offsetWidth);
+    windows.forEach((el) => el.classList.add('knocked'));
+    const targets = windows.map((el) => ({ el }));
+    items = [...targets, ...spillBadges()].map(makeItem);
+
+    const { Bodies, Composite, Engine } = Matter;
+    engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+    const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: 0.6 });
+    floor = wall(innerWidth / 2, innerHeight + WALL / 2, innerWidth * 3, WALL);
+    Composite.add(engine.world, [
+      floor,
+      wall(-WALL / 2, 0, WALL, innerHeight * 10),
+      wall(innerWidth + WALL / 2, 0, WALL, innerHeight * 10),
+      ...items.map((item) => item.body),
+    ]);
+    setState('fallen');
+    run();
+  }
+
+  function letGo() {
+    if (!held) return;
+    Matter.Composite.remove(engine.world, held.grip);
+    held.item.el.classList.remove('held');
+    held = null;
+  }
+
+  function cleanUp() {
+    if (state !== 'fallen') return;
+    letGo();
+    cancelAnimationFrame(frame);
+    setState('returning');
+    const fallen = items;
+    // Unwind full turns first, so nothing spins its way home.
+    fallen.forEach(({ body }) => {
+      Matter.Body.setAngle(body, Math.atan2(Math.sin(body.angle), Math.cos(body.angle)));
+    });
+    draw(1);
+    void root.offsetWidth;
+    fallen.forEach(({ el }) => {
+      el.classList.add('returning');
+      el.style.transform = 'translate(0px, 0px) rotate(0rad) scale(1)';
+    });
+    setTimeout(() => {
+      fallen.forEach(({ el, original }) => {
+        if (original) {
+          original.style.visibility = '';
+          el.remove();
+        } else {
+          el.classList.remove('knocked', 'returning');
+          el.style.transform = '';
+        }
+      });
+      Matter.Engine.clear(engine);
+      root.classList.remove('knocked-over');
+      setState('idle');
+    }, 620);
+  }
+
+  // Grab, drag and throw.
+  document.addEventListener('pointerdown', (e) => {
+    if (state !== 'fallen' || held || e.button !== 0) return;
+    const item = items.find(({ el }) => el === e.target);
+    if (!item) return;
+    e.preventDefault();
+    const point = { x: e.clientX, y: e.clientY };
+    const { body } = item;
+    const grip = Matter.Constraint.create({
+      pointA: point,
+      bodyB: body,
+      pointB: { x: point.x - body.position.x, y: point.y - body.position.y },
+      length: 0,
+      stiffness: 0.15,
+      damping: 0.1,
+    });
+    Matter.Composite.add(engine.world, grip);
+    item.el.classList.add('held');
+    held = { item, grip, pointerId: e.pointerId };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (held && e.pointerId === held.pointerId) {
+      held.grip.pointA = { x: e.clientX, y: e.clientY };
+    }
+  });
+  ['pointerup', 'pointercancel'].forEach((type) =>
+    document.addEventListener(type, (e) => {
+      if (held && e.pointerId === held.pointerId) letGo();
+    }),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cleanUp();
+  });
+  window.addEventListener('resize', () => {
+    if (state !== 'fallen') return;
+    if (innerWidth !== startWidth) cleanUp();
+    else Matter.Body.setPosition(floor, { x: innerWidth / 2, y: innerHeight + WALL / 2 });
+  });
+
+  knockButton.addEventListener('click', knockOver);
+  cleanButton.addEventListener('click', cleanUp);
 })();
