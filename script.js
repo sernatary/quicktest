@@ -1089,49 +1089,9 @@ switchTab = function (id) {
     panel.style.left = Math.min(button.offsetLeft, innerWidth - panel.offsetWidth - 10) + 'px';
     button.setAttribute('aria-expanded', String(open));
   });
-  function theme(src) {
-    const img = new Image();
-    img.crossOrigin = 'anonymous'; // lets the canvas read colors when opened from disk
-    img.onload = () => {
-      const c = document.createElement('canvas'),
-        x = c.getContext('2d', { willReadFrequently: true });
-      c.width = c.height = 24;
-      x.drawImage(img, 0, 0, 24, 24);
-      const d = x.getImageData(0, 0, 24, 24).data;
-      let r = 0,
-        g = 0,
-        b = 0,
-        n = 0;
-      for (let i = 0; i < d.length; i += 16) {
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
-        n++;
-      }
-      r = Math.round(r / n);
-      g = Math.round(g / n);
-      b = Math.round(b / n);
-      const darkBg = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.34,
-        accent = 'rgb(' + r + ',' + g + ',' + b + ')';
-      document.documentElement.style.setProperty('--theme-accent', accent);
-      document.body.classList.add('wallpaper-themed');
-      document.documentElement.style.setProperty('--theme-ink', '#fff5df');
-      document.documentElement.style.setProperty('--theme-title', '#f4e6c9');
-      document.documentElement.style.setProperty(
-        '--theme-glow',
-        darkBg ? 'rgba(240,240,230,.18)' : 'rgba(' + r + ',' + g + ',' + b + ',.25)',
-      );
-      document.documentElement.style.setProperty(
-        '--theme-border',
-        'rgba(' + r + ',' + g + ',' + b + ',.48)',
-      );
-    };
-    img.src = src;
-  }
   function apply(src) {
     document.body.style.setProperty('--custom-page-bg', 'url("' + src + '")');
     document.body.classList.add('has-custom-image');
-    theme(src);
     panel.classList.add('closed');
     button.setAttribute('aria-expanded', 'false');
   }
