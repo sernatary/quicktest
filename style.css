@@ -55,6 +55,10 @@ body::before {
     linear-gradient(rgba(40, 28, 8, 0.12), rgba(40, 28, 8, 0.22)),
     var(--page-bg-image, url('files/liminal_bg.jpg')) center/cover no-repeat #cdbf9a;
 }
+/* Wallpaper picked from the View menu (script.js sets --custom-page-bg) */
+body.has-custom-image::before {
+  background: var(--custom-page-bg) center/cover no-repeat #0b0d1c;
+}
 body::after {
   background:
     radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(20, 14, 2, 0.6) 100%),
@@ -1727,6 +1731,11 @@ button.minimize-btn:focus-visible {
   max-height: 240px;
   left: 0;
   padding: 10px;
+  overflow: hidden;
+  background: rgba(24, 25, 34, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
 #background-picker.closed {
   padding-top: 0;
