@@ -184,10 +184,10 @@ body::before {
   text-shadow: none;
   white-space: nowrap;
   pointer-events: none;
-  visibility: hidden;
+  opacity: 0;
 }
 .nav-btn:is(:hover, :focus-visible)::before {
-  visibility: visible;
+  opacity: 1;
 }
 .nav-btn[data-tab='home'] {
   --icon: url('files/vista/home.svg');
@@ -230,7 +230,7 @@ body::before {
 }
 @media (hover: none) {
   .nav-btn:hover::before {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 

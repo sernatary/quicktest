@@ -4,14 +4,15 @@
     <meta charset="UTF-8" />
     <!-- Keep these above the last script here: it changes how later relative paths resolve.
          After editing a CSS or JS file, raise its ?v= number so visitors get the new one. -->
-    <link rel="stylesheet" href="style.css?v=4" id="mac-styles" />
-    <script src="script.js?v=4" defer></script>
+    <link rel="stylesheet" href="style.css?v=5" id="mac-styles" />
+    <script src="script.js?v=5" defer></script>
     <script>
       // The other looks' stylesheets. Only loaded for visitors who pick one in the View menu.
       const designStyles = {
-        og: new URL('og-design.css?v=4', document.baseURI).href,
-        linux: new URL('linux-design.css?v=4', document.baseURI).href,
-        vista: new URL('vista-design.css?v=4', document.baseURI).href,
+        og: new URL('og-design.css?v=5', document.baseURI).href,
+        linux: new URL('linux-design.css?v=5', document.baseURI).href,
+        vista: new URL('vista-design.css?v=5', document.baseURI).href,
+        modern: new URL('modern-design.css?v=5', document.baseURI).href,
       };
       window.addDesignStyles = (design, media) => {
         const link = document.createElement('link');
@@ -27,10 +28,10 @@
         Object.keys(designStyles).find((design) =>
           document.documentElement.classList.contains(design + '-design'),
         ) || 'mac';
-      // Where the chosen wallpaper is saved. Linux and Vista each remember their own.
+      // Where the chosen wallpaper is saved. Most designs remember their own.
       window.wallpaperKey = () => {
         const design = window.currentDesign();
-        return ['linux', 'vista'].includes(design) ? 'wallpaper-' + design : 'wallpaper';
+        return ['linux', 'vista', 'modern'].includes(design) ? 'wallpaper-' + design : 'wallpaper';
       };
       try {
         const design = localStorage.getItem('design');
@@ -135,10 +136,10 @@
         <div class="ticker-track"
           ><span
             >*** Welcome to Zaryan's Corner of the Web! I LOVE YOU FLORA!! YOU'RE AMAZING XANDER CRUZ. ***
-            New audio loaded in Winamp! *** Last updated: December 28th 2026 ***</span
+            New audio loaded in Winamp! *** Last updated: December 29th 2026 ***</span
           ><span aria-hidden="true"
             >*** Welcome to Zaryan's Corner of the Web! I LOVE YOU FLORA!! YOU'RE AMAZING XANDER CRUZ. ***
-            New audio loaded in Winamp! *** Last updated: December 28th 2026 ***</span
+            New audio loaded in Winamp! *** Last updated: December 29th 2026 ***</span
           ></div
         >
       </div>
@@ -283,21 +284,16 @@
                 </div>
                 <div class="changelog-scroll">
                   <div class="changelog-entry">
-                    <span class="changelog-date">12/28/2026</span>
-                    <strong> Vista Design:</strong> Pick it in the View menu for dark glass windows,
-                    a taskbar and a Start menu that holds File, Edit, View, Window and Help.
+                    <span class="changelog-date">12/29/2026</span>
+                    <strong> Themes:</strong> You can now change how the whole site looks. Open the View
+                    menu at the top and pick a theme. Click it again to go back to the normal look, and
+                    your choice is remembered for next time.
                   </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
-                    <strong> Linux Design:</strong> Turn the site into an Ubuntu desktop from the View
-                    menu, with a taskbar on the left. The homepage Winamp also starts with the
-                    Pioneer 2001 skin now.
-                  </div>
-                  <div class="changelog-entry">
-                    <span class="changelog-date">12/28/2026</span>
-                    <strong> Snake &amp; OG Design:</strong> Play Snake with the 88x31 buttons from the
-                    Window menu, or bring back the site's old look with OG Design in the View menu. Your
-                    wallpaper is remembered now too.
+                    <strong> Snake &amp; Winamp skin:</strong> Play Snake with the 88x31 buttons from the
+                    Window menu. The homepage Winamp starts with the Pioneer 2001 skin, and your
+                    wallpaper is remembered too.
                   </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
@@ -1068,9 +1064,13 @@
       >
       <button type="button" class="background-preset" data-wallpaper="ubuntu">Ubuntu</button>
       <button type="button" class="background-preset" data-wallpaper="vista">Vista</button>
-      <div class="background-divider">Design</div>
+      <button type="button" class="background-preset" data-wallpaper="night">Night Room</button>
+      <div class="background-divider">Themes</div>
       <button type="button" class="background-preset" id="og-design" aria-pressed="false"
         >OG Design</button
+      >
+      <button type="button" class="background-preset" id="modern-design" aria-pressed="false"
+        >Modern Theme</button
       >
       <button type="button" class="background-preset" id="linux-design" aria-pressed="false"
         >Linux Design</button

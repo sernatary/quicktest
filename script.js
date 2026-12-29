@@ -1128,6 +1128,7 @@ switchTab = function (id) {
   wallpapers.forest = new URL('files/wallpapers/dark-forest.jpg', document.baseURI).href;
   wallpapers.fuji = new URL('files/wallpapers/mount-fuji.jpg', document.baseURI).href;
   wallpapers.vista = new URL('files/wallpapers/vista.jpg', document.baseURI).href;
+  wallpapers.night = new URL('files/wallpapers/night-room.jpg', document.baseURI).href;
   wallpapers.ubuntu = new URL('files/wallpapers/ubuntu.jpg', document.baseURI).href;
   wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
   wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
@@ -1197,9 +1198,15 @@ switchTab = function (id) {
 
   // Remember the choice. Presets are saved by name in localStorage. Pictures from the
   // visitor's device are too big for that (or a cookie), so they go in IndexedDB.
-  // The Linux and Vista designs keep their own choice (see wallpaperKey in index.html), so
-  // they start out with their own wallpaper.
-  const defaults = { mac: 'aurora', og: 'liminal', linux: 'ubuntu', vista: 'vista' };
+  // Most designs keep their own choice (see wallpaperKey in index.html), so they start out
+  // with their own wallpaper.
+  const defaults = {
+    mac: 'aurora',
+    og: 'liminal',
+    linux: 'ubuntu',
+    vista: 'vista',
+    modern: 'night',
+  };
   const storageKey = window.wallpaperKey;
   const pictureKey = () => storageKey().split('-')[1] || 'current';
   function remember(name, key = storageKey()) {
@@ -1730,6 +1737,8 @@ window.placeMenu = function (button, panel) {
 
     const windows = [
       ...document.querySelectorAll('.header-banner, .marquee-bar, .retro-window'),
+      // Modern Theme's navigation is a loose bar instead of a window.
+      ...document.querySelectorAll('.modern-design .nav-list'),
     ].filter((el) => el.offsetWidth);
     windows.forEach((el) => el.classList.add('knocked'));
     const targets = windows.map((el) => ({ el }));
@@ -1849,6 +1858,10 @@ window.placeMenu = function (button, panel) {
       wallpaper: 'files/wallpapers/vista.jpg',
       button: document.getElementById('vista-design'),
     },
+    modern: {
+      wallpaper: 'files/wallpapers/night-room.jpg',
+      button: document.getElementById('modern-design'),
+    },
   };
   const others = Object.keys(designs).filter((name) => name !== 'mac');
   const stylesFor = (name) => document.getElementById(name + '-styles');
@@ -1911,8 +1924,9 @@ window.placeMenu = function (button, panel) {
 
 /* [SCREEN EDGES - Space taken by the bars at the top and bottom] */
 window.barSpace = function () {
-  if (window.currentDesign() !== 'vista') return { top: 28, bottom: 0 };
-  return { top: 0, bottom: document.querySelector('.menubar').offsetHeight };
+  const height = document.querySelector('.menubar').offsetHeight;
+  const atBottom = window.currentDesign() === 'vista';
+  return { top: atBottom ? 0 : height, bottom: atBottom ? height : 0 };
 };
 
 /* [WINDOW MENU - Snake, played with the site's 88x31 buttons] */

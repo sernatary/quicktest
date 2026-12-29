@@ -245,7 +245,8 @@ body.has-custom-image::before {
 #show-seconds[aria-pressed='true']::before,
 #og-design[aria-pressed='true']::before,
 #linux-design[aria-pressed='true']::before,
-#vista-design[aria-pressed='true']::before {
+#vista-design[aria-pressed='true']::before,
+#modern-design[aria-pressed='true']::before {
   content: '✓';
   position: absolute;
   left: 7px;
