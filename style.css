@@ -202,6 +202,8 @@ body.has-custom-image::before {
 
 /* [MENU BAR DROPDOWNS] */
 .menu-panel {
+  max-height: calc(100vh - 34px);
+  overflow-y: auto;
   position: fixed;
   z-index: 90;
   top: 28px;
@@ -215,7 +217,7 @@ body.has-custom-image::before {
   cursor: default;
   user-select: none;
 }
-#start-menu, /* only Vista Design has one */
+#start-menu, /* only Vista Design and Windows 98 have one */
 .menu-panel[hidden],
 .menu-panel.closed {
   display: none;
@@ -242,11 +244,7 @@ body.has-custom-image::before {
   background: linear-gradient(#5b86f4, #1c4be4);
   color: #fff;
 }
-#show-seconds[aria-pressed='true']::before,
-#og-design[aria-pressed='true']::before,
-#linux-design[aria-pressed='true']::before,
-#vista-design[aria-pressed='true']::before,
-#modern-design[aria-pressed='true']::before {
+.background-preset[aria-pressed='true']::before {
   content: '✓';
   position: absolute;
   left: 7px;

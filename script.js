@@ -969,12 +969,12 @@ switchTab = function (id) {
     logo.setAttribute('aria-pressed', 'true');
     frame = requestAnimationFrame(draw);
   }
-  // In Vista Design the logo is the Start button, and the Start menu's picture does this instead.
+  // With a Start menu the logo is the Start button, and the Start menu's picture does this instead.
   const picture = document.getElementById('start-picture');
   picture.querySelector('img').src = document.querySelector('.banner-trees img').src;
   picture.addEventListener('click', toggle);
   function press() {
-    if (window.currentDesign() === 'vista') window.toggleStartMenu();
+    if (window.hasStartMenu()) window.toggleStartMenu();
     else toggle();
   }
   logo.addEventListener('click', press);
@@ -1070,6 +1070,7 @@ switchTab = function (id) {
   wallpapers.fuji = new URL('files/wallpapers/mount-fuji.jpg', document.baseURI).href;
   wallpapers.vista = new URL('files/wallpapers/vista.jpg', document.baseURI).href;
   wallpapers.night = new URL('files/wallpapers/night-room.jpg', document.baseURI).href;
+  wallpapers.teal = new URL('files/wallpapers/win98-teal.png', document.baseURI).href;
   wallpapers.ubuntu = new URL('files/wallpapers/ubuntu.jpg', document.baseURI).href;
   wallpapers.aurora = new URL('files/wallpapers/aurora.jpg', document.baseURI).href;
   wallpapers.liminal = new URL('files/liminal_bg.jpg', document.baseURI).href;
@@ -1147,6 +1148,7 @@ switchTab = function (id) {
     linux: 'ubuntu',
     vista: 'vista',
     modern: 'night',
+    win98: 'teal',
   };
   const storageKey = window.wallpaperKey;
   const pictureKey = () => storageKey().split('-')[1] || 'current';
@@ -1318,7 +1320,7 @@ switchTab = function (id) {
   update();
 })();
 
-/* [MENU BAR - Where a menu opens: under its button, or beside the Start menu in Vista Design] */
+/* [MENU BAR - Where a menu opens: under its button, or beside the Start menu in designs with one] */
 window.placeMenu = function (button, panel) {
   const start = document.getElementById('start-menu');
   if (!start.contains(button)) {
@@ -1378,7 +1380,7 @@ window.placeMenu = function (button, panel) {
   });
 })();
 
-/* [START MENU - Vista Design's menu, opened with the logo] */
+/* [START MENU - For Vista Design and Windows 98, opened with the logo] */
 (function () {
   const menu = document.getElementById('start-menu');
   const logo = document.querySelector('.menubar .logo');
@@ -1395,7 +1397,7 @@ window.placeMenu = function (button, panel) {
   function setOpen(open) {
     if (menu.hidden === !open) return;
     menu.hidden = !open;
-    if (window.currentDesign() === 'vista') logo.setAttribute('aria-expanded', String(open));
+    if (window.hasStartMenu()) logo.setAttribute('aria-expanded', String(open));
     if (open) {
       search.value = '';
       showingAll = false;
@@ -1466,7 +1468,7 @@ window.placeMenu = function (button, panel) {
     });
   });
   document.getElementById('start-off').addEventListener('click', () => {
-    document.getElementById('vista-design').click();
+    document.getElementById('mac-design').click();
   });
   document.getElementById('start-designs').addEventListener('click', () => {
     document.getElementById('view-menu-button').click();
@@ -1488,14 +1490,14 @@ window.placeMenu = function (button, panel) {
     logo.focus();
   });
 
-  // The File–Help buttons live in the Start menu in Vista Design, and in the menu bar otherwise.
+  // The File–Help buttons live in the Start menu when there is one, and in the menu bar otherwise.
   addEventListener('designchange', () => {
-    const vista = window.currentDesign() === 'vista';
+    const inUse = window.hasStartMenu();
     setOpen(false);
-    if (vista) rightSide.append(...menuButtons);
+    if (inUse) rightSide.append(...menuButtons);
     else menuButtons.forEach((button) => status.before(button));
-    logo.setAttribute('aria-label', vista ? 'Start' : 'Toggle face effect');
-    if (vista) logo.setAttribute('aria-expanded', 'false');
+    logo.setAttribute('aria-label', inUse ? 'Start' : 'Toggle face effect');
+    if (inUse) logo.setAttribute('aria-expanded', 'false');
     else logo.removeAttribute('aria-expanded');
   });
 })();
@@ -1786,10 +1788,10 @@ window.placeMenu = function (button, panel) {
   const STORAGE_KEY = 'design';
   const root = document.documentElement;
   const macStyles = document.getElementById('mac-styles');
-  // Each design's stylesheet, menu button and starting wallpaper. Mac OS X is what you get
-  // with no button on. The OG design replaces style.css; the others sit on top of it.
+  // Each design's menu button and starting wallpaper. Mac OS X is style.css on its own, and
+  // what new visitors get. The OG design replaces style.css; the others sit on top of it.
   const designs = {
-    mac: { wallpaper: 'files/wallpapers/aurora.jpg' },
+    mac: { wallpaper: 'files/wallpapers/aurora.jpg', button: document.getElementById('mac-design') },
     og: { wallpaper: 'files/liminal_bg.jpg', button: document.getElementById('og-design') },
     linux: {
       wallpaper: 'files/wallpapers/ubuntu.jpg',
@@ -1802,6 +1804,10 @@ window.placeMenu = function (button, panel) {
     modern: {
       wallpaper: 'files/wallpapers/night-room.jpg',
       button: document.getElementById('modern-design'),
+    },
+    win98: {
+      wallpaper: 'files/wallpapers/win98-teal.png',
+      button: document.getElementById('win98-design'),
     },
   };
   const others = Object.keys(designs).filter((name) => name !== 'mac');
@@ -1821,6 +1827,8 @@ window.placeMenu = function (button, panel) {
       const styles = stylesFor(name);
       if (styles) styles.media = name === design ? 'all' : 'not all';
       root.classList.toggle(name + '-design', name === design);
+    });
+    Object.keys(designs).forEach((name) => {
       designs[name].button.setAttribute('aria-pressed', String(name === design));
     });
     showDefaultWallpaper();
@@ -1835,11 +1843,9 @@ window.placeMenu = function (button, panel) {
     }
   }
 
-  others.forEach((name) => {
-    designs[name].button.addEventListener('click', () => {
+  Object.keys(designs).forEach((design) => {
+    designs[design].button.addEventListener('click', () => {
       if (switching) return;
-      // Clicking the design that's already on goes back to Mac OS X.
-      const design = window.currentDesign() === name ? 'mac' : name;
       if (design === 'mac' || stylesFor(design)) {
         show(design);
         save(design);
@@ -1866,7 +1872,7 @@ window.placeMenu = function (button, panel) {
 /* [SCREEN EDGES - Space taken by the bars at the top and bottom] */
 window.barSpace = function () {
   const height = document.querySelector('.menubar').offsetHeight;
-  const atBottom = window.currentDesign() === 'vista';
+  const atBottom = window.hasStartMenu();
   return { top: atBottom ? 0 : height, bottom: atBottom ? height : 0 };
 };
 

@@ -4,17 +4,18 @@
     <meta charset="UTF-8" />
     <!-- Keep these above the last script here: it changes how later relative paths resolve.
          After editing a CSS or JS file, raise its ?v= number so visitors get the new one. -->
-    <link rel="stylesheet" href="style.css?v=6" id="mac-styles" />
+    <link rel="stylesheet" href="style.css?v=7" id="mac-styles" />
     <!-- To add songs, edit songs.js. It has no version number, so changes show up on their own -->
     <script src="songs.js" defer></script>
-    <script src="script.js?v=6" defer></script>
+    <script src="script.js?v=7" defer></script>
     <script>
       // The other looks' stylesheets. Only loaded for visitors who pick one in the View menu.
       const designStyles = {
-        og: new URL('og-design.css?v=6', document.baseURI).href,
-        linux: new URL('linux-design.css?v=6', document.baseURI).href,
-        vista: new URL('vista-design.css?v=6', document.baseURI).href,
-        modern: new URL('modern-design.css?v=6', document.baseURI).href,
+        og: new URL('og-design.css?v=7', document.baseURI).href,
+        linux: new URL('linux-design.css?v=7', document.baseURI).href,
+        vista: new URL('vista-design.css?v=7', document.baseURI).href,
+        modern: new URL('modern-design.css?v=7', document.baseURI).href,
+        win98: new URL('win98-design.css?v=7', document.baseURI).href,
       };
       window.addDesignStyles = (design, media) => {
         const link = document.createElement('link');
@@ -30,10 +31,12 @@
         Object.keys(designStyles).find((design) =>
           document.documentElement.classList.contains(design + '-design'),
         ) || 'mac';
+      // These have a taskbar at the bottom, with File to Help inside a Start menu.
+      window.hasStartMenu = () => ['vista', 'win98'].includes(window.currentDesign());
       // Where the chosen wallpaper is saved. Most designs remember their own.
       window.wallpaperKey = () => {
         const design = window.currentDesign();
-        return ['linux', 'vista', 'modern'].includes(design) ? 'wallpaper-' + design : 'wallpaper';
+        return ['mac', 'og'].includes(design) ? 'wallpaper' : 'wallpaper-' + design;
       };
       try {
         const design = localStorage.getItem('design');
@@ -288,8 +291,8 @@
                   <div class="changelog-entry">
                     <span class="changelog-date">12/29/2026</span>
                     <strong> Themes:</strong> You can now change how the whole site looks. Open the View
-                    menu at the top and pick a theme. Click it again to go back to the normal look, and
-                    your choice is remembered for next time.
+                    menu and pick a theme, like Mac OS X, Windows 98 or Modern. Your choice is
+                    remembered for next time.
                   </div>
                   <div class="changelog-entry">
                     <span class="changelog-date">12/28/2026</span>
@@ -985,7 +988,7 @@
     <canvas id="face-swarm" aria-hidden="true"></canvas>
     <div id="dream-captions" aria-hidden="true"></div>
 
-    <!-- [START MENU - Vista Design only. script.js puts the File–Help buttons in it] -->
+    <!-- [START MENU - Vista Design and Windows 98 only. script.js puts the File–Help buttons in it] -->
     <div id="start-menu" role="dialog" aria-label="Start menu" hidden>
       <div class="start-left">
         <div class="start-list" id="start-pinned">
@@ -1015,8 +1018,8 @@
         ><button
           type="button"
           id="start-off"
-          aria-label="Turn off Vista Design"
-          title="Turn off Vista Design"
+          aria-label="Shut down and go back to Mac OS X"
+          title="Go back to Mac OS X"
         ></button
         ><button
           type="button"
@@ -1067,7 +1070,11 @@
       <button type="button" class="background-preset" data-wallpaper="ubuntu">Ubuntu</button>
       <button type="button" class="background-preset" data-wallpaper="vista">Vista</button>
       <button type="button" class="background-preset" data-wallpaper="night">Night Room</button>
+      <button type="button" class="background-preset" data-wallpaper="teal">Teal</button>
       <div class="background-divider">Themes</div>
+      <button type="button" class="background-preset" id="mac-design" aria-pressed="false"
+        >Mac OS X</button
+      >
       <button type="button" class="background-preset" id="og-design" aria-pressed="false"
         >OG Design</button
       >
@@ -1079,6 +1086,9 @@
       >
       <button type="button" class="background-preset" id="vista-design" aria-pressed="false"
         >Vista Design</button
+      >
+      <button type="button" class="background-preset" id="win98-design" aria-pressed="false"
+        >Windows 98</button
       >
     </div>
   </body>

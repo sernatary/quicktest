@@ -1968,8 +1968,14 @@ body.wallpaper-themed .nav-btn.active {
 .menubar > [aria-controls='edit-menu'] {
   margin-inline: -8px;
 }
+/* Scrolls when the screen is too short for the whole list */
 #background-picker {
-  max-height: none;
+  max-height: calc(100vh - 46px);
+  overflow-y: auto;
+}
+#background-picker.closed {
+  max-height: 0;
+  overflow: hidden;
 }
 .background-preset[aria-pressed='true']::after {
   content: '✓';
@@ -2122,7 +2128,7 @@ button.snake-close {
   }
 }
 
-/* Only Vista Design has a Start menu */
+/* Only Vista Design and Windows 98 have a Start menu */
 #start-menu {
   display: none;
 }
