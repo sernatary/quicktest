@@ -80,79 +80,20 @@ const defaultCoverSvg =
         </svg>`,
   );
 
-/* [MUSIC - Song names, audio paths and cover paths] */
-const tracks = [
-  {
-    title: '1. Sematary & Ghost Mountain - Heffalumps',
-    src: 'files/sematary/heffalumps.mp3',
-    cover: 'files/sematary/covers/heffalumps.jpeg',
-  },
-  {
-    title: '2. Sematary & Ghost Mountain - Hogs',
-    src: 'files/sematary/hogs.mp3',
-    cover: 'files/sematary/covers/rainbow_bridge_2.jpeg',
-  },
-  {
-    title: '3. Sematary & Ghost Mountain - Skin Mask',
-    src: 'files/sematary/skin_mask.mp3',
-    cover: 'files/sematary/covers/grave_house.jpeg',
-  },
-  {
-    title: "4. Sematary - God's Light Burns Upon My Flesh",
-    src: 'files/sematary/gods_light_burns_upon_my_flesh.mp3',
-    cover: 'files/sematary/covers/rainbow_bridge_3.jpeg',
-  },
-  {
-    title: '5. Sematary & Slug Christ - Skinwalker',
-    src: 'files/sematary/skinwalker.mp3',
-    cover: 'files/sematary/covers/rainbow_bridge_2.jpeg',
-  },
-  {
-    title: '6. Sematary & Ghost Mountain - New Rocks',
-    src: 'files/sematary/new_rocks.mp3',
-    cover: 'files/sematary/covers/grave_house.jpeg',
-  },
-  {
-    title: '7. Sematary & Ghost Mountain - Dead by Dawn',
-    src: 'files/sematary/deadbydawn.mp3',
-    cover: 'files/sematary/covers/grave_house.jpeg',
-  },
-  {
-    title: '8. Ghost Mountain - Avalanche (Unreleased)',
-    src: 'files/sematary/avalanche.mp3',
-    cover: 'files/sematary/covers/ghostmountain.jpeg',
-  },
-  {
-    title: '9. Sematary - Creatine',
-    src: 'files/sematary/creatine.mp3',
-    cover: 'files/sematary/covers/rainbow_bridge_1.jpeg',
-  },
-  {
-    title: '10. Sematary & Ghost Mountain - Fury Road 2',
-    src: 'files/sematary/furyroad2.mp3',
-    cover: 'files/sematary/covers/grave_house.jpeg',
-  },
-  {
-    title: '11. Fallschirmjäger Remix (Slowed)',
-    src: 'files/sematary/Fallschirmjäger Remix (Slowed).mp3',
-    cover: 'files/sematary/covers/bt.jpg',
-  },
-  {
-    title: '12. Fallschirmjäger Remix (OG)',
-    src: 'files/sematary/FIXEDFallschirmjäger OG Remix.mp3',
-    cover: 'files/sematary/covers/bt.jpg',
-  },
-  {
-    title: '13. Fallschirmjäger OG Remix (HIGH QUALITY)',
-    src: 'files/sematary/HIGH QUALITY Fallschirmjäger OG Remix.mp3',
-    cover: 'files/sematary/covers/bt.jpg',
-  },
-  {
-    title: '14. Nervepitch - Stitches',
-    src: 'files/sematary/Stitches.mp3',
-    cover: 'files/sematary/covers/nervepitch.jpg',
-  },
-];
+/* [MUSIC - Read the song list. To add songs, edit songs.js instead of this file] */
+const tracks = (window.songList || '')
+  .split('\n')
+  .map((line) => line.split('|').map((part) => part.trim()))
+  .filter(([file]) => file)
+  .map(([file, name, cover], index) => ({
+    title: `${index + 1}. ${name || file.replace(/\.[^.]+$/, '')}`,
+    src: `files/sematary/${file}`,
+    cover: cover ? `files/sematary/covers/${cover}` : defaultCoverSvg,
+  }));
+// Keeps the rest of the site working if the list is empty or has a mistake in it.
+if (!tracks.length) {
+  tracks.push({ title: '1. No songs found (check songs.js)', src: '', cover: defaultCoverSvg });
+}
 
 /* [PLAYER - Audio controls and state] */
 const audioEl = document.getElementById('winamp-audio');

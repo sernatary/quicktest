@@ -4,15 +4,17 @@
     <meta charset="UTF-8" />
     <!-- Keep these above the last script here: it changes how later relative paths resolve.
          After editing a CSS or JS file, raise its ?v= number so visitors get the new one. -->
-    <link rel="stylesheet" href="style.css?v=5" id="mac-styles" />
-    <script src="script.js?v=5" defer></script>
+    <link rel="stylesheet" href="style.css?v=6" id="mac-styles" />
+    <!-- To add songs, edit songs.js. It has no version number, so changes show up on their own -->
+    <script src="songs.js" defer></script>
+    <script src="script.js?v=6" defer></script>
     <script>
       // The other looks' stylesheets. Only loaded for visitors who pick one in the View menu.
       const designStyles = {
-        og: new URL('og-design.css?v=5', document.baseURI).href,
-        linux: new URL('linux-design.css?v=5', document.baseURI).href,
-        vista: new URL('vista-design.css?v=5', document.baseURI).href,
-        modern: new URL('modern-design.css?v=5', document.baseURI).href,
+        og: new URL('og-design.css?v=6', document.baseURI).href,
+        linux: new URL('linux-design.css?v=6', document.baseURI).href,
+        vista: new URL('vista-design.css?v=6', document.baseURI).href,
+        modern: new URL('modern-design.css?v=6', document.baseURI).href,
       };
       window.addDesignStyles = (design, media) => {
         const link = document.createElement('link');
