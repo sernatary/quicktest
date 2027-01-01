@@ -32,5 +32,6 @@ Fallschirmjäger Remix (Slowed).mp3 | Fallschirmjäger Remix (Slowed) | bt.jpg
 FIXEDFallschirmjäger OG Remix.mp3 | Fallschirmjäger Remix (OG) | bt.jpg
 HIGH QUALITY Fallschirmjäger OG Remix.mp3 | Fallschirmjäger OG Remix (HIGH QUALITY) | bt.jpg
 Stitches.mp3 | Nervepitch - Stitches | nervepitch.jpg
+Beneth.mp3 | Mangoo - Beneth | eurodancer.jpg
 
 `;
